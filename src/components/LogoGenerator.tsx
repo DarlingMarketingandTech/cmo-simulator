@@ -1,12 +1,23 @@
 import { useMemo } from 'react';
+import {
+  COMPANY_LOGO_STYLE_LABELS,
+  DEFAULT_COMPANY_LOGO_STYLE,
+  getCompanyLogoStyleLabel,
+  type CompanyLogoStyle,
+} from '@/lib/playSteps';
+
+export {
+  COMPANY_LOGO_STYLE_LABELS,
+  DEFAULT_COMPANY_LOGO_STYLE,
+  getCompanyLogoStyleLabel,
+  type CompanyLogoStyle,
+};
 
 interface LogoGeneratorProps {
   companyName: string;
   industry: string;
   style?: CompanyLogoStyle;
 }
-
-export type CompanyLogoStyle = 'orb' | 'badge' | 'monogram';
 
 // Industry color schemes
 const INDUSTRY_COLORS: Record<string, { primary: string; secondary: string; accent: string }> = {
@@ -52,7 +63,7 @@ export function generateCompanyLogoSvg(options: {
   style?: CompanyLogoStyle;
 }) {
   const { companyName, industry, size } = options;
-  const style: CompanyLogoStyle = options.style ?? 'orb';
+  const style: CompanyLogoStyle = options.style ?? DEFAULT_COMPANY_LOGO_STYLE;
 
   const initials = getInitials(companyName);
   const colors = INDUSTRY_COLORS[industry] || INDUSTRY_COLORS.healthcare;
@@ -146,8 +157,7 @@ export function LogoGenerator({ companyName, industry, style }: LogoGeneratorPro
     return generateCompanyLogoSvg({ companyName, industry, size: 120, style });
   }, [companyName, industry, style]);
 
-  const styleLabel =
-    style === 'badge' ? 'Ledger Badge' : style === 'monogram' ? 'Monogram Plate' : 'Executive Orb';
+  const styleLabel = getCompanyLogoStyleLabel(style);
 
   if (!companyName.trim()) {
     return (
@@ -165,7 +175,7 @@ export function LogoGenerator({ companyName, industry, style }: LogoGeneratorPro
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <div className="text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{styleLabel}</div>
+        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{styleLabel}</div>
         <div className="mt-1 text-sm font-semibold text-slate-800">{companyName}</div>
         <div className="text-xs capitalize text-slate-500">{industry.replace('-', ' ')}</div>
       </div>

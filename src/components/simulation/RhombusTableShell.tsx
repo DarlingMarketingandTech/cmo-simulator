@@ -67,7 +67,7 @@ export function RhombusTableShell({
       {children}
 
       {footer ? (
-        <div className="border-t border-slate-200 px-5 py-3 text-[11px] leading-5 text-slate-500">{footer}</div>
+        <div className="border-t border-slate-200 px-5 py-3 text-xs leading-5 text-slate-500">{footer}</div>
       ) : null}
     </div>
   );

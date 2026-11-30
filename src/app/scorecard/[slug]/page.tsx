@@ -1,7 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSimulationScenarioById } from "@/lib/config/simulationScenarios";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    alternates: {
+      canonical: `/scorecard/${slug}`,
+    },
+  };
+}
 
 function fmtCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
@@ -57,7 +71,7 @@ export default async function PublicScorecardPage({ params }: ScorecardPageProps
       <div className="mx-auto max-w-4xl space-y-6">
         <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-xl">
           <div className="border-b border-slate-200 bg-[linear-gradient(180deg,#f8fafc_0%,#eef2f7_100%)] px-6 py-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Public scorecard</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Public scorecard</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{data.alias}</h1>
             <p className="mt-2 text-sm text-slate-600">
               {scenario?.name ?? data.scenario_id} · {difficultyLabel(data.difficulty)} · Saved {fmtDate(data.saved_at)}
@@ -97,7 +111,7 @@ export default async function PublicScorecardPage({ params }: ScorecardPageProps
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-center">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">{label}</div>
       <div className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{value}</div>
     </div>
   );

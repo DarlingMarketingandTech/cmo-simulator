@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getOrCreateRequestId, withRequestIdHeaders } from "@/lib/apiRequestId";
 import { logger } from "@/lib/logger";
+import { applyRateLimit } from "@/lib/rateLimit";
+
+const SHARE_READ_RATE_LIMIT = { keyPrefix: "share-read", limit: 30, windowMs: 60_000 };
+const SHARE_WRITE_RATE_LIMIT = { keyPrefix: "share-write", limit: 15, windowMs: 60_000 };
 
 type ShareRequestBody = {
   runId?: string;
@@ -27,6 +31,8 @@ function parseShareBody(body: unknown): ShareRequestBody | null {
 export async function GET(request: NextRequest) {
   const requestId = getOrCreateRequestId(request);
   const headers = withRequestIdHeaders(requestId);
+  const limited = await applyRateLimit(request, SHARE_READ_RATE_LIMIT, headers);
+  if (limited) return limited;
 
   try {
     const runId = request.nextUrl.searchParams.get("runId");
@@ -76,6 +82,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const requestId = getOrCreateRequestId(request);
   const headers = withRequestIdHeaders(requestId);
+  const limited = await applyRateLimit(request, SHARE_WRITE_RATE_LIMIT, headers);
+  if (limited) return limited;
 
   try {
     const supabase = await createClient();
@@ -169,6 +177,8 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const requestId = getOrCreateRequestId(request);
   const headers = withRequestIdHeaders(requestId);
+  const limited = await applyRateLimit(request, SHARE_WRITE_RATE_LIMIT, headers);
+  if (limited) return limited;
 
   try {
     const supabase = await createClient();

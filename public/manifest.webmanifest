@@ -1,19 +1,37 @@
 {
   "name": "CMO Simulator",
   "short_name": "CMO Sim",
-  "description": "A mobile-first executive marketing strategy lab with quarter planning, CRM views, and debrief insights.",
+  "description": "Run a simulated year as a CMO, allocate your quarterly budget under executive pressure, and review what moved the numbers.",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f7fb",
-  "theme_color": "#f4f7fb",
+  "background_color": "#f2f4f7",
+  "theme_color": "#f2f4f7",
   "scope": "/",
-  "start_url": "/sim/setup",
+  "start_url": "/sim",
   "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

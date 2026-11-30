@@ -1,13 +1,13 @@
 'use client';
 
-import { generateCompanyLogoSvg, type CompanyLogoStyle } from '@/components/LogoGenerator';
+import { DEFAULT_COMPANY_LOGO_STYLE, generateCompanyLogoSvg, type CompanyLogoStyle } from '@/components/LogoGenerator';
 import { cn } from '@/lib/utils';
 
 export function CompanyMark({
   companyName,
   industry,
   size = 36,
-  style = 'orb',
+  style = DEFAULT_COMPANY_LOGO_STYLE,
   className,
 }: {
   companyName: string;

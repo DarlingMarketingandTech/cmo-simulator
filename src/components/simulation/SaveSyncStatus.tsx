@@ -84,13 +84,13 @@ export function SaveSyncStatus() {
       ) : null}
       <span className="truncate">{label}</span>
       {detail.message && detail.state === "error" ? (
-        <span className="w-full text-[11px] font-normal leading-snug text-rose-800">{detail.message}</span>
+        <span className="w-full text-xs font-normal leading-snug text-rose-800">{detail.message}</span>
       ) : null}
       {(detail.state === "error" || detail.state === "offline") ? (
         <button
           type="button"
           onClick={handleRetry}
-          className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+          className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
         >
           <RefreshCw className="h-3 w-3" aria-hidden />
           Retry

@@ -14,22 +14,25 @@ export const metadata: Metadata = {
   publisher: "CMO Simulator",
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: '/app-icon.svg',
-    apple: '/app-icon.svg',
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/app-icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002'),
-  alternates: {
-    canonical: '/',
-  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   openGraph: {
     title: "CMO Simulator - Executive Marketing Strategy Lab",
     description: "A playable marketing strategy lab for business owners and growth leaders.",
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
     siteName: "CMO Simulator",
     images: [
       {
@@ -74,7 +77,6 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  userScalable: false,
 };
 
 export default function RootLayout({
@@ -83,14 +85,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className={`${geist.variable} ${geistMono.variable} antialiased`} style={{ fontFamily: "var(--font-geist), Inter, system-ui, sans-serif", background: "#f2f4f7", color: "#0a0a0a" }}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider>
           <PwaRegistrar />
           {children}
         </ThemeProvider>

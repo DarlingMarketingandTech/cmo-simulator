@@ -11,8 +11,8 @@ import { QuarterReviewStep } from "@/components/simulation/QuarterReviewStep";
 import { useSimulation } from "@/hooks/useSimulation";
 import {
   canContinuePlayStep,
-  canContinueSetup,
-  canContinueStrategy,
+  canContinueSetupScreen,
+  canContinueStrategyScreen,
   nextPlayStep,
   previousPlayStep,
   type PlayStepId,
@@ -52,21 +52,30 @@ function isReviewStep(step: PlayStepId) {
   return step.endsWith("-review");
 }
 
-function canContinueFromContext(context: SimulationContext, step: PlayStepId) {
+function canContinueFromContext(
+  context: SimulationContext,
+  step: PlayStepId,
+  setupScreen: 1 | 2,
+  strategyScreen: 1 | 2 | 3,
+) {
   if (step === "setup") {
     const allocation = context.strategy.budgetAllocation;
-    return canContinueSetup({
+    const budgetTotal = allocation
+      ? Object.values(allocation).reduce((sum, value) => sum + (typeof value === "number" ? value : 0), 0)
+      : 0;
+    return canContinueSetupScreen(setupScreen, {
       scenarioId: context.scenarioId ?? null,
       companyName: context.strategy.companyName ?? "",
       logoStyle: context.strategy.logoStyle ?? null,
       hasBudgetAllocation: Boolean(
         allocation && Object.values(allocation).some((value) => typeof value === "number" && value > 0),
       ),
+      budgetTotal,
     });
   }
 
   if (step === "strategy") {
-    return canContinueStrategy({
+    return canContinueStrategyScreen(strategyScreen, {
       targetAudience: context.strategy.targetAudience ?? "",
       brandPositioning: context.strategy.brandPositioning ?? "",
       channelCount: context.strategy.primaryChannels?.length ?? 0,
@@ -140,8 +149,11 @@ export default function PlayPage() {
   const router = useRouter();
   const { context, send, isReady, startSimulation, completeStrategySession, completeQuarter, restartSimulation } = useSimulation();
   const [showDebrief, setShowDebrief] = useState(false);
+  const [setupScreen, setSetupScreen] = useState<1 | 2>(1);
+  const [strategyScreen, setStrategyScreen] = useState<1 | 2 | 3>(1);
   const step = context.playStep;
-  const canContinue = canContinueFromContext(context, step);
+  const canContinue = canContinueFromContext(context, step, setupScreen, strategyScreen);
+  const canBack = step === "setup" ? setupScreen > 1 : previousPlayStep(step) !== null;
 
   useEffect(() => {
     if (step !== "final-menu") setShowDebrief(false);
@@ -164,17 +176,51 @@ export default function PlayPage() {
   };
 
   const onBack = () => {
+    if (step === "setup") {
+      if (setupScreen === 2) setSetupScreen(1);
+      return;
+    }
+    if (step === "strategy") {
+      if (strategyScreen > 1) {
+        setStrategyScreen((prev) => (prev === 3 ? 2 : 1));
+        return;
+      }
+      setSetupScreen(2);
+      goToStep("setup");
+      return;
+    }
+    if (step === "q1-plan") {
+      setStrategyScreen(3);
+      goToStep("strategy");
+      return;
+    }
     goToStep(previousPlayStep(step));
   };
 
   const onContinue = () => {
-    const next = nextPlayStep(step);
-    if (!next || !canContinue) return;
-    if (step === "setup") startSimulation();
+    if (!canContinue) return;
+    if (step === "setup") {
+      if (setupScreen === 1) {
+        setSetupScreen(2);
+        return;
+      }
+      startSimulation();
+      setStrategyScreen(1);
+      goToStep("strategy");
+      return;
+    }
     if (step === "strategy") {
+      if (strategyScreen < 3) {
+        setStrategyScreen((prev) => (prev === 1 ? 2 : 3));
+        return;
+      }
       startSimulation();
       completeStrategySession();
+      goToStep("q1-plan");
+      return;
     }
+    const next = nextPlayStep(step);
+    if (!next) return;
     if (isReviewStep(step)) completeQuarter(quarterFor(step));
     goToStep(next);
   };
@@ -184,6 +230,8 @@ export default function PlayPage() {
       window.localStorage.removeItem("cmo-sim-state-v2");
     }
     setShowDebrief(false);
+    setSetupScreen(1);
+    setStrategyScreen(1);
     restartSimulation();
   };
 
@@ -200,6 +248,7 @@ export default function PlayPage() {
       step={step}
       title={STEP_TITLES[step]}
       canContinue={canContinue}
+      canBack={canBack}
       onBack={onBack}
       onContinue={onContinue}
       onQuit={leaveHome}
@@ -210,9 +259,9 @@ export default function PlayPage() {
 
   switch (step) {
     case "setup":
-      return frame(<SetupStep stayOnPlay />);
+      return frame(<SetupStep stayOnPlay screen={setupScreen} onScreenChange={setSetupScreen} />);
     case "strategy":
-      return frame(<StrategyStep stayOnPlay />);
+      return frame(<StrategyStep stayOnPlay screen={strategyScreen} onScreenChange={setStrategyScreen} />);
     case "q1-plan":
     case "q2-plan":
     case "q3-plan":

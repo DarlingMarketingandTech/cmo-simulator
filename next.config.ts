@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getSecurityHeaders } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   eslint: {
@@ -10,8 +11,14 @@ const nextConfig: NextConfig = {
     // `npm run typecheck` must pass; CI/build will fail on TS errors when this is false.
     ignoreBuildErrors: false,
   },
-  // Note: OpenNext Cloudflare handles output configuration
-  // Do not set output: "standalone" as it conflicts with OpenNext
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: getSecurityHeaders(),
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -293,7 +293,7 @@ function SignInForm() {
                 </button>
               </div>
               {mode === 'signup' ? (
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                   Use at least 8 characters. Avoid reused passwords—Chrome can suggest and save a strong one after you sign in.
                 </p>
               ) : null}

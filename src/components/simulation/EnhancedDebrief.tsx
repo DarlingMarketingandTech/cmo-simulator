@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -143,6 +143,7 @@ export function EnhancedDebrief({
 }: EnhancedDebriefProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   // Calculate metrics
   const quarterlyData = [
@@ -300,20 +301,20 @@ export function EnhancedDebrief({
             <span className={`relative text-7xl font-black tracking-tighter ${gradeInfo.color} sm:text-8xl`}>
               {gradeInfo.letter}
             </span>
-            <span className="relative mt-[-10px] text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
+            <span className="relative mt-[-10px] text-xs font-black uppercase tracking-[0.3em] text-slate-600">
               {gradeInfo.label}
             </span>
           </motion.div>
 
           <div className="grid w-full max-w-2xl grid-cols-2 gap-10 px-10">
             <div className="space-y-1 text-center">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Teaching grade</p>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-500">Teaching grade</p>
               <p className="text-3xl font-bold uppercase text-slate-900">{teachingGrade}</p>
             </div>
             <div className="space-y-1 text-center">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Executive composite</p>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-500">Executive composite</p>
               <p className="text-3xl font-bold text-slate-900">
-                <CountUp end={overallScore} duration={2} />
+                <CountUp end={overallScore} duration={prefersReducedMotion ? 0 : 2} />
                 /100
               </p>
             </div>
@@ -329,7 +330,7 @@ export function EnhancedDebrief({
         <div className="grid gap-6 py-4 lg:grid-cols-2">
           <div className="space-y-5">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.35em] text-slate-500">Executive rubric</p>
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-slate-500">Executive rubric</p>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 Five categories (each scored 0–100) roll into the composite using fixed weights: growth quality 26%, efficiency 20%, strategic coherence 22%, resilience / execution 18%, finish quality 14%.
               </p>
@@ -348,7 +349,7 @@ export function EnhancedDebrief({
                       </div>
                       <div className="shrink-0 text-right">
                         <div className="text-2xl font-black text-slate-900">{breakdown.score}</div>
-                        <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500">
+                        <div className="text-xs font-black uppercase tracking-[0.25em] text-slate-500">
                           / {breakdown.maxScore}
                         </div>
                       </div>
@@ -366,7 +367,7 @@ export function EnhancedDebrief({
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="text-2xl font-black">{overallRow.score}</div>
-                    <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">
+                    <div className="text-xs font-black uppercase tracking-[0.25em] text-slate-400">
                       / {overallRow.maxScore}
                     </div>
                   </div>
@@ -374,7 +375,7 @@ export function EnhancedDebrief({
               </div>
             ) : null}
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.35em] text-slate-500">Execution checkpoints</p>
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-slate-500">Execution checkpoints</p>
               <div className="mt-3 space-y-3">
                 {checkpointRows.map((breakdown) => (
                   <div
@@ -390,7 +391,7 @@ export function EnhancedDebrief({
                       </div>
                       <div className="shrink-0 text-right">
                         <div className="text-2xl font-black text-slate-900">{breakdown.score}</div>
-                        <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500">
+                        <div className="text-xs font-black uppercase tracking-[0.25em] text-slate-500">
                           / {breakdown.maxScore}
                         </div>
                       </div>
@@ -458,7 +459,7 @@ export function EnhancedDebrief({
                 itemStyle={{ color: "#2563eb" }}
                 labelStyle={{ color: "#475569" }}
               />
-              <Area type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
+              <Area type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" isAnimationActive={!prefersReducedMotion} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -474,7 +475,7 @@ export function EnhancedDebrief({
             <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-6">
               <div className="flex items-center gap-2 text-blue-600">
                 <Target className="h-4 w-4" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Final Market Share</span>
+                <span className="text-xs font-black uppercase tracking-widest">Final Market Share</span>
               </div>
               <p className="text-5xl font-black text-slate-900">{finalMarketShare.toFixed(1)}%</p>
               <p className="text-xs text-slate-600">Relative to industry benchmarks (2026 Avg: 18.4%)</p>
@@ -483,7 +484,7 @@ export function EnhancedDebrief({
             <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-6">
               <div className="flex items-center gap-2 text-emerald-600">
                 <Users className="h-4 w-4" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Customer Trust Index</span>
+                <span className="text-xs font-black uppercase tracking-widest">Customer Trust Index</span>
               </div>
               <p className="text-5xl font-black text-slate-900">{context.quarters.Q4.results.customerSatisfaction.toFixed(1)}%</p>
               <p className="text-xs text-slate-600">Premium brand perception achieved</p>

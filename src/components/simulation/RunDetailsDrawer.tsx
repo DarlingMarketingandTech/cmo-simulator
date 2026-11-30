@@ -121,7 +121,7 @@ export function RunDetailsDrawer({
       <div className="border-b border-slate-200 px-6 py-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
               Simulation run
             </div>
             <h2 className="mt-2 truncate text-xl font-semibold tracking-tight text-slate-950">
@@ -135,7 +135,7 @@ export function RunDetailsDrawer({
                 Phase {currentPhase}
               </span>
               <span className={cn(
-                'rounded-full border px-2.5 py-1 text-[11px] font-semibold',
+                'rounded-full border px-2.5 py-1 text-xs font-semibold',
                 status === 'completed'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-amber-200 bg-amber-50 text-amber-700',
@@ -173,7 +173,7 @@ export function RunDetailsDrawer({
       <div className="flex-1 space-y-5 overflow-auto px-6 py-6">
         {parsed?.recommendation ? (
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Recommended next action</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Recommended next action</div>
             <div className="mt-2 text-base font-semibold text-slate-950">{parsed.recommendation.title}</div>
             <div className="mt-1 text-sm leading-6 text-slate-600">{parsed.recommendation.body}</div>
             <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
@@ -198,7 +198,7 @@ export function RunDetailsDrawer({
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">KPI deltas</div>
+                <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">KPI deltas</div>
                 <div className="mt-2 text-base font-semibold text-slate-950">
                   {parsed.kpiDelta.baselineKey} to {parsed.kpiDelta.latestKey}
                 </div>
@@ -241,7 +241,7 @@ export function RunDetailsDrawer({
 
         {parsed ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Quarter activity timeline</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Quarter activity timeline</div>
             <div className="mt-2 text-sm leading-6 text-slate-600">A read-only audit trail of tactics and results per quarter.</div>
 
             <div className="mt-4 space-y-3">
@@ -251,7 +251,7 @@ export function RunDetailsDrawer({
                     <div className="flex items-center gap-3">
                       <div className="text-sm font-semibold text-slate-950">{q.key}</div>
                       <span className={cn(
-                        'rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+                        'rounded-full border px-2 py-0.5 text-xs font-semibold',
                         q.hasActivity ? 'border-slate-200 bg-white text-slate-700' : 'border-slate-200 bg-slate-100 text-slate-600',
                       )}>
                         {q.hasActivity ? 'Executed' : 'No activity'}
@@ -289,7 +289,7 @@ export function RunDetailsDrawer({
                             </div>
                             <div className="shrink-0 text-right text-xs font-semibold text-slate-700">
                               {formatCurrency(tactic.cost)}
-                              <div className="mt-0.5 text-[11px] font-medium text-slate-500">{tactic.timeRequired}h</div>
+                              <div className="mt-0.5 text-xs font-medium text-slate-500">{tactic.timeRequired}h</div>
                             </div>
                           </div>
                         ))}

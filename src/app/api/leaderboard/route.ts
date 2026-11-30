@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getOrCreateRequestId, withRequestIdHeaders } from "@/lib/apiRequestId";
 import { logger } from "@/lib/logger";
+import { applyRateLimit } from "@/lib/rateLimit";
 
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 25;
+const LEADERBOARD_RATE_LIMIT = { keyPrefix: "leaderboard", limit: 60, windowMs: 60_000 };
 
 function normalizedLimit(raw: string | null): number {
   const parsed = Number(raw ?? DEFAULT_LIMIT);
@@ -15,6 +17,8 @@ function normalizedLimit(raw: string | null): number {
 export async function GET(request: NextRequest) {
   const requestId = getOrCreateRequestId(request);
   const headers = withRequestIdHeaders(requestId);
+  const limited = await applyRateLimit(request, LEADERBOARD_RATE_LIMIT, headers);
+  if (limited) return limited;
 
   try {
     const scenarioId = request.nextUrl.searchParams.get("scenarioId");

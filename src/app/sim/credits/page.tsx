@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/sim/credits',
+  },
+};
 
 export default function CreditsPage() {
   return (
@@ -10,7 +17,7 @@ export default function CreditsPage() {
         </p>
 
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Figma Community</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Figma Community</div>
           <div className="mt-2 text-base font-semibold text-slate-950">Rhombus Multi Purpose Dashboard UI Kit</div>
           <p className="mt-1 text-sm leading-6 text-slate-600">
             UI patterns adapted from the free sample of the Rhombus dashboard kit by Designspace Team.
