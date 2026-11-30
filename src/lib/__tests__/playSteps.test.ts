@@ -1,11 +1,18 @@
 import {
+  buildStrategySummaryLine,
   canContinuePlayStep,
   canContinueSetup,
+  canContinueSetupScreen,
   canContinueStrategy,
+  canContinueStrategyScreen,
+  DEFAULT_SCENARIO_ID,
+  formatSetupDefaultsSummary,
   legacyPathOpensPlay,
   nextPlayStep,
   PLAY_STEPS,
   previousPlayStep,
+  RECOMMENDED_BUDGET_ALLOCATION,
+  SETUP_SCREEN_COUNT,
 } from "../playSteps";
 
 describe("play step order", () => {
@@ -23,6 +30,14 @@ describe("play step order", () => {
       "q4-review",
       "final-menu",
     ]);
+  });
+
+  test("setup uses two screens with challenger as the default scenario", () => {
+    expect(SETUP_SCREEN_COUNT).toBe(2);
+    expect(DEFAULT_SCENARIO_ID).toBe("challenger");
+    expect(formatSetupDefaultsSummary()).toBe(
+      "Defaults applied: Monogram Plate · 35% Brand / 40% Demand / 25% Conversion",
+    );
   });
 
   test("moves forward one step and stops after the final menu", () => {
@@ -46,13 +61,45 @@ const openQuarter = {
 };
 
 describe("continue gates", () => {
-  test("setup requires scenario, company, logo, and a budget allocation", () => {
+  test("recommended budget allocation sums to 100 with 35/40/25 split", () => {
+    expect(RECOMMENDED_BUDGET_ALLOCATION).toEqual({
+      brandAwareness: 35,
+      leadGeneration: 40,
+      conversionOptimization: 25,
+    });
+    const total = Object.values(RECOMMENDED_BUDGET_ALLOCATION).reduce((sum, v) => sum + v, 0);
+    expect(total).toBe(100);
+  });
+
+  test("setup requires scenario, company, logo, and a 100% budget allocation", () => {
     expect(canContinueSetup({
       scenarioId: "challenger",
       companyName: "Guided Demo Co.",
       logoStyle: "monogram",
       hasBudgetAllocation: true,
+      budgetTotal: 100,
     })).toBe(true);
+    expect(canContinueSetupScreen(1, {
+      scenarioId: "challenger",
+      companyName: "",
+      logoStyle: "monogram",
+      hasBudgetAllocation: true,
+      budgetTotal: 100,
+    })).toBe(true);
+    expect(canContinueSetupScreen(2, {
+      scenarioId: "challenger",
+      companyName: "",
+      logoStyle: "monogram",
+      hasBudgetAllocation: true,
+      budgetTotal: 100,
+    })).toBe(false);
+    expect(canContinueSetup({
+      scenarioId: "challenger",
+      companyName: "Guided Demo Co.",
+      logoStyle: "monogram",
+      hasBudgetAllocation: true,
+      budgetTotal: 90,
+    })).toBe(false);
     expect(canContinueSetup({
       scenarioId: null,
       companyName: "",
@@ -67,6 +114,16 @@ describe("continue gates", () => {
       brandPositioning: "Innovation",
       channelCount: 1,
     })).toBe(true);
+    expect(canContinueStrategyScreen(1, {
+      targetAudience: "Young professionals",
+      brandPositioning: "",
+      channelCount: 0,
+    })).toBe(true);
+    expect(canContinueStrategyScreen(2, {
+      targetAudience: "Young professionals",
+      brandPositioning: "",
+      channelCount: 0,
+    })).toBe(false);
     expect(canContinueStrategy({
       targetAudience: "",
       brandPositioning: "Innovation",
@@ -124,4 +181,19 @@ test("hydration keeps a saved play step and rejects an unknown one", () => {
   expect(kept.playStep).toBe("q2-plan");
   const reset = mergeSimulationContext(base, { playStep: "not-a-step" as never });
   expect(reset.playStep).toBe("setup");
+});
+
+test("strategy summary line shows company, scenario, budget, and split", () => {
+  const hydrated = mergeSimulationContext(createInitialSimulationContext(), {
+    scenarioId: "challenger",
+    totalBudget: 500000,
+    strategy: {
+      companyName: "Northstar Systems",
+      logoStyle: "monogram",
+      budgetAllocation: { ...RECOMMENDED_BUDGET_ALLOCATION },
+    },
+  });
+  expect(buildStrategySummaryLine(hydrated)).toBe(
+    "Northstar Systems · The Challenger Brand · $500,000 · 35/40/25",
+  );
 });

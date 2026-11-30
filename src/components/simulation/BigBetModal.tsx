@@ -173,7 +173,7 @@ export function BigBetModal({
                                   <div className="text-lg font-semibold tabular-nums text-slate-950">
                                     ${bet.cost.toLocaleString()}
                                   </div>
-                                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                                     Investment
                                   </div>
                                 </div>
@@ -188,7 +188,7 @@ export function BigBetModal({
                                   <TrendingUp className="size-4" aria-hidden />
                                   <span>+{(bet.potentialImpact.revenue / 1000).toFixed(0)}K</span>
                                 </div>
-                                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                                   Revenue
                                 </div>
                               </div>
@@ -197,7 +197,7 @@ export function BigBetModal({
                                   <BarChart3 className="size-4 text-slate-600" aria-hidden />
                                   <span>+{bet.potentialImpact.marketShare}%</span>
                                 </div>
-                                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                                   Market share
                                 </div>
                               </div>
@@ -206,7 +206,7 @@ export function BigBetModal({
                                   <Award className="size-4 text-slate-600" aria-hidden />
                                   <span>+{bet.potentialImpact.brandAwareness}%</span>
                                 </div>
-                                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                                   Brand
                                 </div>
                               </div>
@@ -215,7 +215,7 @@ export function BigBetModal({
                                   <Target className="size-4 text-slate-600" aria-hidden />
                                   <span>+{bet.potentialImpact.customerSatisfaction}%</span>
                                 </div>
-                                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                                   Satisfaction
                                 </div>
                               </div>

@@ -16,7 +16,7 @@ For a **fine-grained formula and variable reference** (maintained alongside the 
 - **Quarter plan:** Tactics. Q2 adds a wildcard and an optional hire. Q3 adds a wildcard and an optional big bet. Q4 adds a wildcard.
 - **Quarter review:** Campaign result, pipeline, and what the choices changed.
 - **Forecast** (inside the quarter plan): Projects outcomes using the same `processQuarterAdvance` path as live play.
-- **Debrief:** End-of-run summary and PDF. Request Review and Email Takeaway are removed until the new site exists.
+- **Debrief:** End-of-run summary and recommendations. Request Review and Email Takeaway are removed until the new site exists.
 - **Persistence:** The run stays in `cmo-sim-state-v2` on this device. Signed-in users can also save through Supabase. Guest play does not post `/api/simulation-events`.
 
 Old addresses `/sim/setup`, `/sim/strategy`, `/sim/q1`–`q4`, `/sim/debrief`, `/sim/campaigns`, `/sim/pipeline`, and `/sim/analytics` open `/sim/play` on the current step. They are not a second way to jump the year.
@@ -33,7 +33,6 @@ Some narrative in **[docs/design/SIMULATION_DESIGN_SPEC.md](./docs/design/SIMULA
 | Engine | `src/engine/` — adstock, Hill transform, synergy (`synergy`, `saturation`, `adstock`) |
 | Auth & DB | **Supabase** (Auth, Postgres, RLS) |
 | Charts | Recharts |
-| PDF | @react-pdf/renderer |
 | Deploy | Vercel-friendly; optional **Cloudflare** via OpenNext (`build:cloudflare`) |
 
 ## Getting started
@@ -97,8 +96,7 @@ Opens **http://localhost:3002** (see `package.json` scripts).
 ```
 src/
 ├── app/
-│   ├── page.tsx                 # Root entry
-│   ├── landing/                 # Marketing landing
+│   ├── page.tsx                 # Root entry & landing page
 │   ├── auth/                    # sign-in (includes signup mode), callback, update-password
 │   ├── sim/
 │   │   ├── page.tsx             # Home: Resume or Start new
@@ -113,7 +111,7 @@ src/
 │   │   └── ...
 │   └── engine-demo/             # Direct engine / store playground
 ├── components/
-│   ├── simulation/              # Quarter UI, debrief PDF, modals, KPI surfaces
+│   ├── simulation/              # Quarter UI, debrief, modals, KPI surfaces
 │   └── ui/                      # Shared primitives
 ├── engine/                      # Adstock, saturation, synergy, tick
 ├── lib/

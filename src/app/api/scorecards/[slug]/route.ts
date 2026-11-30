@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getOrCreateRequestId, withRequestIdHeaders } from "@/lib/apiRequestId";
 import { logger } from "@/lib/logger";
+import { applyRateLimit } from "@/lib/rateLimit";
+
+const SCORECARD_RATE_LIMIT = { keyPrefix: "scorecard", limit: 60, windowMs: 60_000 };
 
 export async function GET(
   request: NextRequest,
@@ -9,6 +12,8 @@ export async function GET(
 ) {
   const requestId = getOrCreateRequestId(request);
   const headers = withRequestIdHeaders(requestId);
+  const limited = await applyRateLimit(request, SCORECARD_RATE_LIMIT, headers);
+  if (limited) return limited;
 
   try {
     const { slug } = await context.params;

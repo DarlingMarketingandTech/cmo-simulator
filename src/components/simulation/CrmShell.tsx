@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CircleDot, Sparkles, Wrench } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { DEFAULT_COMPANY_LOGO_STYLE } from '@/components/LogoGenerator';
 import { CompanyMark } from '@/components/simulation/CompanyMark';
 import { MobileInstallPrompt } from '@/components/simulation/MobileInstallPrompt';
 import { SaveSyncStatus } from '@/components/simulation/SaveSyncStatus';
@@ -63,7 +64,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
   const companyNameRaw = hasMounted ? (context.strategy.companyName?.trim() ?? '') : '';
   const companyName = companyNameRaw || 'Name your company in Setup';
   const industry = hasMounted ? (context.strategy.industry || 'saas') : 'saas';
-  const logoStyle = hasMounted ? (context.strategy.logoStyle || 'orb') : 'orb';
+  const logoStyle = hasMounted ? (context.strategy.logoStyle || DEFAULT_COMPANY_LOGO_STYLE) : DEFAULT_COMPANY_LOGO_STYLE;
   const runStatus = hasMounted && context.finalResults ? 'Completed' : 'In progress';
   const userLabel = user?.email ?? 'Signed in user';
   const roleLabel = user?.role ?? 'user';
@@ -115,7 +116,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/landing');
+    router.replace('/');
     router.refresh();
   };
 
@@ -204,7 +205,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
                     <Sparkles className="h-3.5 w-3.5 text-slate-500" />
                     Run state
                   </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 shadow-sm">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-700 shadow-sm">
                     {runStatus}
                   </span>
                 </div>
@@ -212,13 +213,13 @@ export function CrmShell({ children }: { children: ReactNode }) {
                   <SidebarMetric label="Revenue" value={hasMounted ? formatCurrency(context.kpis.revenue) : '$0'} />
                   <SidebarMetric label="Market" value={hasMounted ? formatPercent(context.kpis.marketShare) : '0%'} />
                 </div>
-                <p className="mt-3 text-[11px] leading-5 text-slate-500">
+                <p className="mt-3 text-xs leading-5 text-slate-500">
                   The workspace keeps score while each quarter adds another decision layer.
                 </p>
               </div>
             ) : (
               <div className="flex justify-center">
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
                   {runStatus}
                 </span>
               </div>
@@ -260,7 +261,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
                   <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
                     <div className="rounded-md bg-slate-50 p-2">
                       <div className="truncate text-xs font-semibold text-slate-900">{userLabel}</div>
-                      <div className="mt-0.5 text-[11px] uppercase tracking-wide text-slate-500">{roleLabel}</div>
+                      <div className="mt-0.5 text-xs uppercase tracking-wide text-slate-500">{roleLabel}</div>
                     </div>
                     <Link className="mt-2 block rounded-md px-2 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100" href="/sim/simulations">
                       My simulations
@@ -291,7 +292,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
                     <div className="flex min-w-0 items-center gap-3">
                       <CompanyMark companyName={companyNameRaw || 'Workspace'} industry={industry} size={32} style={logoStyle} />
                       <div className="min-w-0">
-                        <div className="truncate text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
+                        <div className="truncate text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                           {runStatus} operating year
                         </div>
                         <div className="truncate text-base font-semibold tracking-tight text-slate-950">
@@ -300,7 +301,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
                         <div className="truncate text-xs text-slate-500">{companyName}</div>
                       </div>
                     </div>
-                    <div className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                    <div className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                       <CircleDot className="h-3.5 w-3.5" />
                       {runStatus}
                     </div>
@@ -351,7 +352,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
           <MobileNavLink item={MOBILE_MODE_NAV_ITEMS[2]} pathname={pathname} activeOverride={mobileModeItem.label === 'History'} />
           <button
             type="button"
-            className="flex min-w-[68px] flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex min-w-[68px] flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             onClick={() => setAccountOpen(true)}
           >
             <motion.div whileTap={{ scale: 0.95 }} className="flex flex-col items-center gap-1">
@@ -377,7 +378,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
           </MobileSheetHeader>
           <div className="space-y-5 overflow-y-auto px-5 pb-[calc(env(safe-area-inset-bottom)+18px)]">
             <section className="space-y-3 rounded-[24px] border border-slate-200 bg-slate-50 px-4 py-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Account</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Account</div>
               <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
                 <div className="truncate text-sm font-semibold text-slate-950">{userLabel}</div>
                 <div className="mt-1 text-xs uppercase tracking-wide text-slate-500">{roleLabel}</div>
@@ -428,7 +429,7 @@ function SidebarGroup({
 }) {
   return (
     <div className={className}>
-      {!collapsed ? <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</div> : null}
+      {!collapsed ? <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div> : null}
       {items.map((item) => {
         const isActive = activeHref(pathname, item.href);
         const Icon = item.icon;
@@ -467,7 +468,7 @@ function MobileNavLink({ item, pathname, activeOverride }: { item: NavItem; path
       <motion.div
         whileTap={{ scale: 0.95 }}
         className={cn(
-          'flex w-full flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-semibold transition',
+          'flex w-full flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-semibold transition',
           isActive ? 'text-slate-950' : 'text-slate-500',
         )}
       >
@@ -500,7 +501,7 @@ function NavSheetSection({
 }) {
   return (
     <section>
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">{title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">{title}</h3>
       <div className="mt-3 space-y-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -534,7 +535,7 @@ function NavSheetSection({
                 </div>
               </div>
               {isTarget && !isActive && !isLocked && (
-                <span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
                   Next
                 </span>
               )}
@@ -586,7 +587,7 @@ function AccountSheetLink({
 function SidebarMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white px-3 py-2">
-      <div className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="truncate text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
       <div className="mt-1 truncate text-sm font-semibold text-slate-950">{value}</div>
     </div>
   );
@@ -595,7 +596,7 @@ function SidebarMetric({ label, value }: { label: string; value: string }) {
 function CompactMetric({ label, value, mobile = false }: { label: string; value: string; mobile?: boolean }) {
   return (
     <div className={cn('min-w-0 overflow-hidden rounded-2xl bg-slate-50 px-3 py-2 text-right', mobile && 'px-2.5 py-2')}>
-      <div className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="truncate text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
       <div className={cn('truncate font-semibold tracking-tight text-slate-950', mobile ? 'text-xs' : 'text-sm')}>{value}</div>
     </div>
   );

@@ -27,6 +27,7 @@ import {
 } from '@/lib/simulationForecast';
 import type { EnrichedTactic } from '@/lib/tactics';
 import type { SimulationContext, Tactic } from '@/lib/simMachine';
+import { selectableOptionSurfaceClass } from '@/components/ui/SelectableOption';
 import { cn } from '@/lib/utils';
 
 const QUARTER_EXEC_FOCUS: Record<
@@ -164,23 +165,38 @@ export function QuarterOperatingConsole({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-10 lg:space-y-6 lg:pb-16">
-      <header>
+      <header className="space-y-3">
         <p className="text-sm text-[#6b6b6b]">{subtitle}</p>
-        <p className="mt-4 text-sm text-[#6b6b6b]">Reserve</p>
-        <p className={cn("font-mono text-[30px] font-medium tabular-nums leading-none", budgetIsOver ? "text-[#c4242a]" : "text-[#1d5fbf]")}>
-          ${budgetSummary.remainingBudget.toLocaleString()}
-        </p>
-        <p className="mt-2 font-mono text-sm tabular-nums text-[#6b6b6b]">
-          ${budgetSummary.usedBudget.toLocaleString()} used of ${budgetSummary.quarterBudget.toLocaleString()}
-        </p>
-        <div className="mt-4 h-1 overflow-hidden bg-[#e6e6e6]">
+        <p className="text-sm leading-6 text-[#6b6b6b]">{planConsequence.detail}</p>
+      </header>
+
+      <div
+        data-testid="pinned-reserve-bar"
+        className="sticky top-0 z-10 -mx-1 border-b border-[#e6e6e6] bg-[#f2f4f7]/95 px-1 py-2.5 backdrop-blur-sm"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-[#6b6b6b]">Reserve</span>
+            <span
+              className={cn(
+                'font-mono text-xl font-medium tabular-nums leading-none sm:text-2xl',
+                budgetIsOver ? 'text-[#c4242a]' : 'text-[#1d5fbf]',
+              )}
+            >
+              ${budgetSummary.remainingBudget.toLocaleString()}
+            </span>
+          </div>
+          <p className="font-mono text-xs tabular-nums text-[#6b6b6b] sm:text-sm">
+            ${budgetSummary.usedBudget.toLocaleString()} used of ${budgetSummary.quarterBudget.toLocaleString()}
+          </p>
+        </div>
+        <div className="mt-2 h-1 overflow-hidden bg-[#e6e6e6]">
           <div
-            className={cn("h-full", budgetIsOver ? "bg-[#c4242a]" : "bg-[#1d5fbf]")}
+            className={cn('h-full transition-all', budgetIsOver ? 'bg-[#c4242a]' : 'bg-[#1d5fbf]')}
             style={{ width: `${Math.min(budgetSummary.utilization * 100, 100)}%` }}
           />
         </div>
-        <p className="mt-3 text-sm leading-6 text-[#6b6b6b]">{planConsequence.detail}</p>
-      </header>
+      </div>
 
       <section className="grid gap-8">
         <main className="space-y-6">
@@ -197,58 +213,92 @@ export function QuarterOperatingConsole({
               </Badge>
             </div>
 
-            <div className="divide-y divide-slate-200">
+            <div className="space-y-3 pt-4">
               {availableTactics.map((tactic) => {
                 const profile = getTacticBusinessProfile(tactic);
                 const isSelected = selectedIds.has(tactic.id);
+                const overBudgetBy = !isSelected && tactic.cost > budgetSummary.remainingBudget
+                  ? tactic.cost - budgetSummary.remainingBudget
+                  : 0;
+                const isOverBudget = overBudgetBy > 0;
                 return (
-                  <article key={tactic.id} className="grid gap-4 py-5 lg:grid-cols-[minmax(0,1fr)_180px]">
+                  <article
+                    key={tactic.id}
+                    className={cn(
+                      'grid gap-4 rounded-xl p-4 transition-colors lg:grid-cols-[minmax(0,1fr)_190px]',
+                      selectableOptionSurfaceClass({ selected: isSelected, overBudgetBy }),
+                    )}
+                  >
                     <div className="min-w-0 space-y-3">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <h3 className="text-base font-semibold text-slate-950">{tactic.name}</h3>
-                          <p className="mt-1 text-sm leading-6 text-slate-600">{tactic.description || tactic.strategicRationale}</p>
+                          <h3 className={cn('text-base font-semibold', isSelected ? 'text-white' : isOverBudget ? 'text-[#6b6b6b]' : 'text-[#0a0a0a]')}>
+                            {tactic.name}
+                          </h3>
+                          <p className={cn('mt-1 text-sm leading-6', isSelected ? 'text-slate-200' : 'text-[#6b6b6b]')}>
+                            {tactic.description || tactic.strategicRationale}
+                          </p>
                         </div>
-                        <Badge className="w-fit bg-slate-900 text-white hover:bg-slate-900">{profile.businessRole}</Badge>
+                        <Badge
+                          className={cn(
+                            'w-fit',
+                            isSelected
+                              ? 'border-white/20 bg-white/15 text-white hover:bg-white/15'
+                              : isOverBudget
+                                ? 'border-transparent bg-slate-200/70 text-[#6b6b6b] hover:bg-slate-200/70'
+                                : 'bg-slate-900 text-white hover:bg-slate-900',
+                          )}
+                        >
+                          {profile.businessRole}
+                        </Badge>
                       </div>
 
                       <div className="lg:hidden">
                         <button
                           type="button"
-                          className="flex w-full items-center justify-between rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-3 text-left"
+                          className={cn(
+                            'flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left',
+                            isSelected
+                              ? 'border-white/15 bg-white/10 text-white'
+                              : 'border-[#e6e6e6] bg-[#f2f4f7] text-[#0a0a0a]',
+                          )}
                           onClick={() => setBriefTactic(tactic)}
                         >
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Decision brief</span>
-                            <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                              <Target className="h-3.5 w-3.5 text-slate-500" />
+                            <span className={cn('text-xs font-semibold uppercase tracking-[0.2em]', isSelected ? 'text-slate-200' : 'text-slate-500')}>
+                              Decision brief
+                            </span>
+                            <span className={cn('inline-flex items-center gap-1 text-xs', isSelected ? 'text-slate-200' : 'text-slate-600')}>
+                              <Target className="h-3.5 w-3.5" />
                               Best use
                             </span>
-                            <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                              <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                            <span className={cn('inline-flex items-center gap-1 text-xs', isSelected ? 'text-slate-200' : 'text-slate-600')}>
+                              <ArrowRight className="h-3.5 w-3.5" />
                               Tradeoff
                             </span>
                           </div>
-                          <span className="text-xs font-semibold text-slate-500">Open</span>
+                          <span className={cn('text-xs font-semibold', isSelected ? 'text-white' : 'text-slate-600')}>Open</span>
                         </button>
                       </div>
 
                       <div className="hidden lg:block">
                         <Drawer
-                          className="shadow-sm"
+                          className={cn('shadow-sm', isSelected && 'border-white/15 bg-white/10 text-white')}
                           summary={
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Decision drawer</span>
-                              <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                                <Target className="h-3.5 w-3.5 text-slate-500" />
+                              <span className={cn('text-xs font-semibold uppercase tracking-wide', isSelected ? 'text-slate-200' : 'text-slate-500')}>
+                                Decision drawer
+                              </span>
+                              <span className={cn('inline-flex items-center gap-1 text-xs', isSelected ? 'text-slate-200' : 'text-slate-600')}>
+                                <Target className="h-3.5 w-3.5" />
                                 Best use
                               </span>
-                              <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                                <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                              <span className={cn('inline-flex items-center gap-1 text-xs', isSelected ? 'text-slate-200' : 'text-slate-600')}>
+                                <ArrowRight className="h-3.5 w-3.5" />
                                 Tradeoff
                               </span>
-                              <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                                <AlertTriangle className="h-3.5 w-3.5 text-slate-500" />
+                              <span className={cn('inline-flex items-center gap-1 text-xs', isSelected ? 'text-slate-200' : 'text-slate-600')}>
+                                <AlertTriangle className="h-3.5 w-3.5" />
                                 Watch outs
                               </span>
                             </div>
@@ -263,28 +313,50 @@ export function QuarterOperatingConsole({
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        <span className="rounded-sm bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                        <span className={cn('rounded-sm px-2 py-1 text-xs font-medium', isSelected ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-700')}>
                           {profile.kpiPressure}
                         </span>
-                        <span className="rounded-sm bg-slate-100 px-2 py-1 text-xs font-medium capitalize text-slate-700">
+                        <span className={cn('rounded-sm px-2 py-1 text-xs font-medium capitalize', isSelected ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-700')}>
                           {tactic.category}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex flex-row items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 lg:flex-col lg:items-stretch">
+                    <div
+                      className={cn(
+                        'flex flex-row items-center justify-between gap-3 rounded-lg border p-3 lg:flex-col lg:items-stretch',
+                        isSelected
+                          ? 'border-white/15 bg-white/10'
+                          : isOverBudget
+                            ? 'border-transparent bg-white/60'
+                            : 'border-[#e6e6e6] bg-[#f2f4f7]',
+                      )}
+                    >
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Investment</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-950">${tactic.cost.toLocaleString()}</p>
+                        <p className={cn('text-xs font-semibold uppercase tracking-wide', isSelected ? 'text-slate-200' : 'text-[#6b6b6b]')}>
+                          Investment
+                        </p>
+                        <p className={cn('mt-1 font-mono text-lg font-semibold tabular-nums', isSelected ? 'text-white' : isOverBudget ? 'text-[#6b6b6b]' : 'text-[#0a0a0a]')}>
+                          ${tactic.cost.toLocaleString()}
+                        </p>
+                        {isOverBudget ? (
+                          <p className="mt-1 font-mono text-xs font-medium tabular-nums text-[#6b6b6b]">
+                            Over by ${overBudgetBy.toLocaleString()}
+                          </p>
+                        ) : null}
                       </div>
                       <Button
                         type="button"
                         variant={isSelected ? 'outline' : 'default'}
                         className={cn(
                           'justify-center rounded-md',
-                          isSelected ? 'border-slate-300 bg-white text-slate-600 hover:bg-white' : 'bg-slate-950 text-white hover:bg-slate-800',
+                          isSelected
+                            ? 'border-white/25 bg-white text-[#0a0a0a] hover:bg-white'
+                            : isOverBudget
+                              ? 'border-0 bg-transparent text-[#6b6b6b] shadow-none cursor-not-allowed'
+                              : 'bg-[#0a0a0a] text-white hover:bg-[#141414]',
                         )}
-                        disabled={isSelected || tactic.cost > budgetSummary.remainingBudget}
+                        disabled={isSelected || isOverBudget}
                         onClick={() => onAddTactic(tactic)}
                       >
                         {isSelected ? (
@@ -292,8 +364,8 @@ export function QuarterOperatingConsole({
                             <Check className="mr-2 h-4 w-4" />
                             In plan
                           </>
-                        ) : tactic.cost > budgetSummary.remainingBudget ? (
-                          <>Over budget</>
+                        ) : isOverBudget ? (
+                          <>Over by ${overBudgetBy.toLocaleString()}</>
                         ) : (
                           <>
                             <Plus className="mr-2 h-4 w-4" />
@@ -494,8 +566,8 @@ export function QuarterOperatingConsole({
                       <Tooltip
                         cursor={{ stroke: '#cbd5e1', strokeDasharray: '4 4' }}
                         contentStyle={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: 10 }}
-                        formatter={(value: number, key: string) => [
-                          formatForecastValue(value, 'currency'),
+                        formatter={(value, key) => [
+                          formatForecastValue(Number(value ?? 0), 'currency'),
                           key === 'lower' ? 'Downside' : key === 'upper' ? 'Upside' : 'Base',
                         ]}
                       />
@@ -541,7 +613,7 @@ function DecisionBriefPanel({
 
       <div className="mt-4 flex flex-wrap gap-2">
         <span className={cn(
-          'rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide',
+          'rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide',
           planReadiness === 'Budget needs review' ? 'bg-red-50 text-red-700'
             : selectedCount > 0 ? 'bg-emerald-50 text-emerald-700'
               : 'bg-slate-100 text-slate-600',
@@ -729,7 +801,7 @@ function QuarterTrack({ activeQuarter }: { activeQuarter: QuarterKey }) {
               )}
               <span className={cn('text-sm font-semibold', isActive ? 'text-slate-950 lg:text-white' : 'text-slate-500 lg:text-slate-400')}>{item}</span>
             </div>
-            <p className={cn('mt-1 text-[10px] uppercase tracking-wide', isActive ? 'text-slate-600 lg:text-slate-300' : 'text-slate-400')}>
+            <p className={cn('mt-1 text-xs uppercase tracking-wide', isActive ? 'text-slate-600 lg:text-slate-300' : 'text-slate-400')}>
               {isComplete ? 'Done' : isActive ? 'Active' : 'Next'}
             </p>
           </div>

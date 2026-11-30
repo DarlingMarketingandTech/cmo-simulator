@@ -5,12 +5,44 @@ const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );
 
+function createGuestQueryBuilder() {
+  const result = { data: null, error: null };
+  const builder: Record<string, unknown> = {
+    then: (onFulfilled?: (val: typeof result) => unknown, onRejected?: (err: unknown) => unknown) =>
+      Promise.resolve(result).then(onFulfilled, onRejected),
+  };
+  const chainMethods = [
+    "select",
+    "insert",
+    "update",
+    "upsert",
+    "delete",
+    "eq",
+    "neq",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "in",
+    "order",
+    "limit",
+    "single",
+    "maybeSingle",
+  ];
+  for (const method of chainMethods) {
+    builder[method] = () => builder;
+  }
+  return builder;
+}
+
 function createGuestSupabaseClient() {
   return {
     auth: {
       getSession: async () => ({ data: { session: null }, error: null }),
       getUser: async () => ({ data: { user: null }, error: null }),
     },
+    from: () => createGuestQueryBuilder(),
+    rpc: async () => ({ data: null, error: null }),
   } as any;
 }
 

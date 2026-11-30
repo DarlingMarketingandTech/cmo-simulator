@@ -10,12 +10,13 @@ export function PlayFrame(props: {
   step: PlayStepId;
   title: string;
   canContinue: boolean;
+  canBack?: boolean;
   onBack: () => void;
   onContinue: () => void;
   onQuit: () => void;
   children: ReactNode;
 }) {
-  const backDisabled = previousPlayStep(props.step) === null;
+  const backDisabled = props.canBack !== undefined ? !props.canBack : previousPlayStep(props.step) === null;
   const [confirmQuit, setConfirmQuit] = useState(false);
 
   return (

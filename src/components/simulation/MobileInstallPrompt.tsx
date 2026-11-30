@@ -56,7 +56,7 @@ export function MobileInstallPrompt({
             <Smartphone className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Install</p>
+            <p className="truncate text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Install</p>
             <p className="truncate text-sm font-semibold text-slate-950">
               {isInstallSupported ? 'Add CMO Simulator to your home screen' : 'Open the app from your home screen'}
             </p>

@@ -31,14 +31,14 @@ function safeDate(value: string) {
 function StatusBadge({ status }: { status: 'in_progress' | 'completed' }) {
   if (status === 'completed') {
     return (
-      <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+      <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
         Completed
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+    <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
       In progress
     </span>
   );
@@ -64,7 +64,7 @@ function SortButton({
       type="button"
       onClick={() => onChange(sortKey)}
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 hover:bg-slate-100',
+        'inline-flex items-center gap-1 rounded-md px-2 py-1 text-left text-xs font-semibold uppercase tracking-[0.22em] text-slate-500 hover:bg-slate-100',
         isActive && 'text-slate-700',
       )}
       aria-label={`Sort by ${label}`}
@@ -216,7 +216,7 @@ export function RunHistoryTable({
               <th className="px-4 py-3 text-left">
                 <SortButton label="Score" sortKey="score" activeKey={sortKey} direction={sortDirection} onChange={handleSortChange} />
               </th>
-              <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
                 Actions
               </th>
             </tr>

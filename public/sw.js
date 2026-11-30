@@ -1,5 +1,12 @@
-const STATIC_CACHE = 'cmo-sim-static-v2';
-const APP_SHELL = ['/manifest.webmanifest', '/app-icon.svg'];
+const STATIC_CACHE = 'cmo-sim-static-v3';
+const APP_SHELL = [
+  '/manifest.webmanifest',
+  '/app-icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

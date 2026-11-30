@@ -54,7 +54,7 @@ export const SIMULATION_SCENARIOS: SimulationScenarioDefinition[] = [
       "A heavily funded Series B startup. The board demands aggressive acquisition at all costs to hit unicorn valuation.",
     iconKey: "rocket",
     color: "text-violet-300 bg-violet-500/10 border-violet-400/20",
-    timeHorizon: "3-year",
+    timeHorizon: "1-year",
     industry: "saas",
     companyProfile: "startup",
     marketLandscape: "crowded",
@@ -76,7 +76,7 @@ export const SIMULATION_SCENARIOS: SimulationScenarioDefinition[] = [
       "A lean startup trying to disrupt a massive incumbent. You must be resourceful, loud, and strategic to survive.",
     iconKey: "zap",
     color: "text-emerald-300 bg-emerald-500/10 border-emerald-400/20",
-    timeHorizon: "5-year",
+    timeHorizon: "1-year",
     industry: "fintech",
     companyProfile: "startup",
     marketLandscape: "disruptor",
@@ -89,7 +89,7 @@ export const SIMULATION_SCENARIOS: SimulationScenarioDefinition[] = [
       brandAwareness: 5,
       customerSatisfaction: 90,
     },
-    executiveMandate: "Build an obsessed cult-following over 5 years.",
+    executiveMandate: "Build an obsessed cult-following over four quarters.",
   },
 ];
 

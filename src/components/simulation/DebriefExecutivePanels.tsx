@@ -36,7 +36,7 @@ function PercentileRow({
           aria-hidden
         />
       </div>
-      <p className="mt-1 text-[11px] leading-snug text-slate-500">{detail}</p>
+      <p className="mt-1 text-xs leading-snug text-slate-500">{detail}</p>
     </div>
   );
 }
@@ -80,9 +80,9 @@ export function DebriefBenchmarkContextStrip({ context }: { context: SimulationC
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-right sm:shrink-0">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Composite tilt</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Composite tilt</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{clampPct(yourPercentile)}th</p>
-          <p className="text-[11px] text-slate-500">Mapped teaching score</p>
+          <p className="text-xs text-slate-500">Mapped teaching score</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export function DebriefBenchmarkContextStrip({ context }: { context: SimulationC
         <div className="mt-5 grid gap-3 border-t border-slate-200 pt-5 md:grid-cols-2">
           {bench.strengths.length > 0 ? (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">Relative strengths</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Relative strengths</p>
               <ul className="mt-2 space-y-1 text-sm text-emerald-950">
                 {bench.strengths.map((s) => (
                   <li key={s}>— {s}</li>
@@ -123,7 +123,7 @@ export function DebriefBenchmarkContextStrip({ context }: { context: SimulationC
           ) : null}
           {bench.gaps.length > 0 ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-900">Pressure points</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">Pressure points</p>
               <ul className="mt-2 space-y-1 text-sm text-amber-950">
                 {bench.gaps.map((g) => (
                   <li key={g}>— {g}</li>
@@ -168,7 +168,7 @@ export function DebriefNextRunCard({
           </div>
           <p className="text-sm leading-7 text-slate-800">{report.nextMove}</p>
           <div className="rounded-xl border border-indigo-100 bg-white/80 px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Leadership posture lens</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Leadership posture lens</p>
             <p className="mt-1 text-sm leading-6 text-slate-700">{archetypeAdvice}</p>
           </div>
           <p className="text-xs leading-5 text-slate-500">
