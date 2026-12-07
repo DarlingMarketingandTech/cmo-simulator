@@ -165,21 +165,23 @@ export function QuarterOperatingConsole({
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-10 lg:space-y-6 lg:pb-16">
       <header>
-        <p className="text-sm text-[#6b6b6b]">{subtitle}</p>
-        <p className="mt-4 text-sm text-[#6b6b6b]">Reserve</p>
-        <p className={cn("font-mono text-[30px] font-medium tabular-nums leading-none", budgetIsOver ? "text-[#c4242a]" : "text-[#1d5fbf]")}>
-          ${budgetSummary.remainingBudget.toLocaleString()}
-        </p>
-        <p className="mt-2 font-mono text-sm tabular-nums text-[#6b6b6b]">
-          ${budgetSummary.usedBudget.toLocaleString()} used of ${budgetSummary.quarterBudget.toLocaleString()}
-        </p>
-        <div className="mt-4 h-1 overflow-hidden bg-[#e6e6e6]">
-          <div
-            className={cn("h-full", budgetIsOver ? "bg-[#c4242a]" : "bg-[#1d5fbf]")}
-            style={{ width: `${Math.min(budgetSummary.utilization * 100, 100)}%` }}
-          />
+        <p className="text-sm text-[var(--ink-soft)]">{subtitle}</p>
+        <div className={cn("mt-5 rounded-lg border-l-4 bg-white px-5 py-4 shadow-[0_1px_0_var(--line)]", budgetIsOver ? "border-[#c4242a]" : "border-[var(--ledger)]")}>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)]">Reserve</p>
+          <p className={cn("mt-2 font-mono text-[40px] font-medium tabular-nums leading-none", budgetIsOver ? "text-[#c4242a]" : "text-[var(--ledger)]")}>
+            ${budgetSummary.remainingBudget.toLocaleString()}
+          </p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--ledger)]/15" aria-hidden="true">
+            <div
+              className={cn("h-full rounded-full", budgetIsOver ? "bg-[#c4242a]" : "bg-[var(--signal)]")}
+              style={{ width: `${Math.min(budgetSummary.utilization * 100, 100)}%` }}
+            />
+          </div>
+          <p className="mt-2 font-mono text-sm tabular-nums text-[var(--ink-soft)]">
+            ${budgetSummary.usedBudget.toLocaleString()} used of ${budgetSummary.quarterBudget.toLocaleString()}
+          </p>
         </div>
-        <p className="mt-3 text-sm leading-6 text-[#6b6b6b]">{planConsequence.detail}</p>
+        <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">{planConsequence.detail}</p>
       </header>
 
       <section className="grid gap-8">
@@ -315,7 +317,7 @@ export function QuarterOperatingConsole({
                 <h2 className="text-lg font-semibold text-slate-950">Selected plan</h2>
                 <p className="text-sm text-slate-600">These moves will be committed when you finalize the quarter.</p>
               </div>
-              <span className="text-sm text-[#6b6b6b]">{selectedTactics.length} in the plan</span>
+              <span className="text-sm text-[var(--ink-soft)]">{selectedTactics.length} in the plan</span>
             </div>
 
             {selectedTactics.length === 0 ? (
@@ -671,7 +673,7 @@ function DecisionBriefPanel({
 
 function Panel({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cn('border-t border-[#e6e6e6] pt-6', className)}>
+    <section id={id} className={cn('border-t border-[var(--line)] pt-6', className)}>
       {children}
     </section>
   );

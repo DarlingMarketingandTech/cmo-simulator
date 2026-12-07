@@ -122,6 +122,8 @@ Screens to restyle, in this order:
 
 Leave the Next.js dev-tools portal alone. It is not part of the product UI.
 
+Direction set December 2026: "boardroom ledger". Warm paper, ink, a vermilion signal for pressure and the main call to action, ledger green for money, and Fraunces for titles with Geist Mono for figures. The `.cmo-board` class in `globals.css` remaps the slate, emerald and shadcn tokens, so restyle by changing those tokens rather than adding per-screen colors. The play frame has an ink header with a year rail (Setup, Strategy, Q1 to Q4, Close). The app is forced to the light theme.
+
 ## Done when
 
 - A player can finish a year from Home without a destination menu.

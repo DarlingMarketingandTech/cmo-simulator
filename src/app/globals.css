@@ -353,3 +353,108 @@ textarea {
     overscroll-behavior-y: none;
   }
 }
+
+/*
+ * Boardroom ledger theme (Dec 2026 visual pass).
+ * Warm paper, ink, a vermilion signal for pressure and calls to action,
+ * and ledger green for money. Applied with the .cmo-board class on the
+ * landing page, Home and the play frame. It remaps the slate, emerald and
+ * shadcn tokens those screens already use, so every step picks it up.
+ */
+.cmo-board {
+  --paper: #f3ede2;
+  --paper-deep: #e8dfcf;
+  --line: #d9cdb8;
+  --ink: #16151a;
+  --ink-soft: #5e574b;
+  --signal: #c8401f;
+  --signal-deep: #a3311a;
+  --ledger: #146b52;
+  --brass: #a87b26;
+  --night: #17161c;
+
+  --color-white: #fbf8f2;
+  --color-slate-50: #f7f2e8;
+  --color-slate-100: #efe7d9;
+  --color-slate-200: #e1d6c3;
+  --color-slate-300: #cdbfa7;
+  --color-slate-400: #9f927b;
+  --color-slate-500: #776d5c;
+  --color-slate-600: #5e564a;
+  --color-slate-700: #463f35;
+  --color-slate-800: #2c2823;
+  --color-slate-900: #1d1b18;
+  --color-slate-950: #16151a;
+  --color-emerald-50: #e6f1eb;
+  --color-emerald-200: #a9d2bf;
+  --color-emerald-600: #146b52;
+  --color-emerald-700: #105a45;
+  --color-emerald-800: #0d4a39;
+  --color-emerald-900: #0a3a2d;
+
+  --background: 39 41% 92%;
+  --foreground: 250 8% 9%;
+  --primary: 11 73% 45%;
+  --primary-foreground: 40 60% 97%;
+  --secondary: 38 33% 86%;
+  --secondary-foreground: 250 8% 9%;
+  --muted: 38 33% 88%;
+  --muted-foreground: 37 10% 33%;
+  --accent: 38 33% 86%;
+  --accent-foreground: 250 8% 9%;
+  --border: 37 30% 79%;
+  --input: 37 30% 79%;
+  --ring: 11 73% 45%;
+
+  /* Tailwind resolves these at :root, so restate them here to pick up the values above. */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.cmo-board *:focus-visible {
+  outline-color: var(--signal);
+}
+
+.cmo-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+.cmo-paper-grain {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(22 21 26 / 0.06) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+@keyframes cmo-drain {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(var(--left, 0.3)); }
+}
+
+.cmo-drain {
+  transform-origin: bottom;
+  animation: cmo-drain 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmo-drain {
+    animation: none;
+    transform: scaleY(var(--left, 0.3));
+  }
+}
