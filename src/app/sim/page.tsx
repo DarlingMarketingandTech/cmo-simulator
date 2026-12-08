@@ -59,9 +59,9 @@ function quarterKey(step: string | undefined) {
 
 function RunLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 border-t border-[#e6e6e6] py-3">
-      <dt className="text-sm text-[#6b6b6b]">{label}</dt>
-      <dd className="text-right font-mono text-sm tabular-nums text-[#0a0a0a]">{value}</dd>
+    <div className="flex items-baseline justify-between gap-6 border-t border-[var(--line)] py-3">
+      <dt className="text-sm text-[var(--ink-soft)]">{label}</dt>
+      <dd className="text-right font-mono text-sm tabular-nums text-[var(--ink)]">{value}</dd>
     </div>
   );
 }
@@ -106,19 +106,26 @@ export default function SimulationIndexPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f2f4f7] px-6 py-12 text-[#0a0a0a]">
-      <section className="mx-auto w-full max-w-xl">
-        <p className="text-sm text-[#6b6b6b]">CMO Simulator</p>
-        <h1 className="mt-3 text-2xl font-medium tracking-tight">
+    <main className="cmo-board cmo-paper-grain min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <div className="bg-[var(--night)] text-[#f3ede2]">
+        <div className="mx-auto w-full max-w-xl px-6 py-4">
+          <p className="cmo-display text-lg leading-none">
+            CMO <span className="italic text-[#ff8a6b]">Simulator</span>
+          </p>
+        </div>
+      </div>
+      <section className="mx-auto w-full max-w-xl px-6 py-12">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--signal)]">{canResume ? 'Your year' : 'Home'}</p>
+        <h1 className="cmo-display mt-3 text-4xl font-semibold leading-none">
           {canResume ? company : 'No year on this device'}
         </h1>
         {canResume ? (
           <>
-            <p className="mt-6 text-sm text-[#6b6b6b]">{figureLabel}</p>
-            <p className="mt-2 font-mono text-[30px] font-medium tabular-nums leading-none text-[#1d5fbf]">
+            <p className="mt-6 text-sm text-[var(--ink-soft)]">{figureLabel}</p>
+            <p className="mt-2 font-mono text-[30px] font-medium tabular-nums leading-none text-[var(--ledger)]">
               {money(figure)}
             </p>
-            <p className="mt-3 text-sm leading-6 text-[#6b6b6b]">
+            <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">
               You left at {stepLabel}. Resume opens that step. Start new clears this run.
             </p>
             <dl className="mt-8">
@@ -133,23 +140,28 @@ export default function SimulationIndexPage() {
             </dl>
           </>
         ) : (
-          <p className="mt-4 max-w-md text-sm leading-6 text-[#6b6b6b]">
+          <p className="mt-4 max-w-md text-sm leading-6 text-[var(--ink-soft)]">
             A run is one year: setup, strategy, then four quarters. It stays on this device until you start a new one.
           </p>
         )}
         <div className="mt-8 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onResume}
-            disabled={!canResume}
-            className="inline-flex h-9 items-center rounded-md bg-[#141414] px-4 text-sm font-medium text-white disabled:opacity-40"
-          >
-            Resume
-          </button>
+          {canResume ? (
+            <button
+              type="button"
+              onClick={onResume}
+              className="inline-flex h-10 items-center rounded-md bg-[var(--signal)] px-5 text-sm font-medium text-[#fbf8f2] hover:bg-[var(--signal-deep)]"
+            >
+              Resume
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onStartNew}
-            className="inline-flex h-9 items-center rounded-md bg-[#e5e5e5] px-4 text-sm font-medium text-[#0a0a0a]"
+            className={
+              canResume
+                ? "inline-flex h-10 items-center rounded-md bg-[var(--paper-deep)] px-5 text-sm font-medium text-[var(--ink)]"
+                : "inline-flex h-10 items-center rounded-md bg-[var(--signal)] px-5 text-sm font-medium text-[#fbf8f2] hover:bg-[var(--signal-deep)]"
+            }
           >
             Start new
           </button>

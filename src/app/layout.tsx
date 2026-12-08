@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import '@/lib/env'; // Validate environment variables on startup
 import { PwaRegistrar } from '@/components/PwaRegistrar';
@@ -68,9 +68,10 @@ export const metadata: Metadata = {
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["opsz"] });
 
 export const viewport: Viewport = {
-  themeColor: '#f2f4f7',
+  themeColor: '#f3ede2',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -84,11 +85,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geist.variable} ${geistMono.variable} antialiased`} style={{ fontFamily: "var(--font-geist), Inter, system-ui, sans-serif", background: "#f2f4f7", color: "#0a0a0a" }}>
+      <body className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} antialiased`} style={{ fontFamily: "var(--font-geist), Inter, system-ui, sans-serif", background: "#f3ede2", color: "#16151a" }}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <PwaRegistrar />

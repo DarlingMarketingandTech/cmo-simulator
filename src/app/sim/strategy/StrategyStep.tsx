@@ -197,9 +197,9 @@ export function StrategyStep({ stayOnPlay = false }: { stayOnPlay?: boolean } = 
         </GlassCard> : null}
 
         <div className={stayOnPlay ? "" : "rounded-2xl border border-slate-200 bg-white p-4"}>
-          <div className={stayOnPlay ? "flex items-center justify-between text-sm text-[#6b6b6b]" : "flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"}>
+          <div className={stayOnPlay ? "flex items-center justify-between text-sm text-[var(--ink-soft)]" : "flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"}>
             <span>{stayOnPlay ? "This decision" : "Strategy flow"}</span>
-            <span className={stayOnPlay ? "font-mono tabular-nums text-[#0a0a0a]" : ""}>{mobileStep} / 3</span>
+            <span className={stayOnPlay ? "font-mono tabular-nums text-[var(--ink)]" : ""}>{mobileStep} / 3</span>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {[1, 2, 3].map((s) => (
@@ -220,9 +220,9 @@ export function StrategyStep({ stayOnPlay = false }: { stayOnPlay?: boolean } = 
 
         {/* Budget Overview */}
         {stayOnPlay ? (
-          <p className="text-sm text-[#6b6b6b]">
+          <p className="text-sm text-[var(--ink-soft)]">
             Year budget{" "}
-            <span className="font-mono text-[30px] font-medium tabular-nums text-[#0a0a0a]">
+            <span className="font-mono text-[30px] font-medium tabular-nums text-[var(--ink)]">
               ${context.totalBudget.toLocaleString()}
             </span>
           </p>

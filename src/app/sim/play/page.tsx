@@ -108,16 +108,16 @@ function FinalMenuStep({
 
   return (
     <div className="space-y-8">
-      <p className="text-sm text-[#6b6b6b]">Year score</p>
-      <p className="font-mono text-[30px] font-medium tabular-nums leading-none text-[#1d5fbf]">{overallScore}</p>
+      <p className="text-sm text-[var(--ink-soft)]">Year score</p>
+      <p className="font-mono text-[40px] font-medium tabular-nums leading-none text-[var(--ledger)]">{overallScore}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="inline-flex h-9 items-center rounded-md bg-[#141414] px-4 text-sm font-medium text-white" onClick={onDebrief}>
+        <button type="button" className="inline-flex h-9 items-center rounded-md bg-[var(--signal)] hover:bg-[var(--signal-deep)] px-4 text-sm font-medium text-white" onClick={onDebrief}>
           Debrief
         </button>
-        <button type="button" className="inline-flex h-9 items-center rounded-md bg-[#e5e5e5] px-4 text-sm font-medium" onClick={onStartNew}>
+        <button type="button" className="inline-flex h-9 items-center rounded-md bg-[var(--paper-deep)] px-4 text-sm font-medium" onClick={onStartNew}>
           Start new
         </button>
-        <button type="button" className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-[#6b6b6b]" onClick={onHome}>
+        <button type="button" className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-[var(--ink-soft)]" onClick={onHome}>
           Home
         </button>
       </div>

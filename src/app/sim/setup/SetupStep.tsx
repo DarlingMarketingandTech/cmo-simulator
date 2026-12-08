@@ -829,9 +829,9 @@ export function SetupStep({ stayOnPlay = false }: { stayOnPlay?: boolean } = {})
   return (
     <div className="space-y-8">
       {stayOnPlay ? (
-        <p className="text-sm text-[#6b6b6b]">
+        <p className="text-sm text-[var(--ink-soft)]">
           {stepMeta.label}
-          <span className="ml-3 font-mono tabular-nums text-[#0a0a0a]">
+          <span className="ml-3 font-mono tabular-nums text-[var(--ink)]">
             {step} of {totalSteps}
           </span>
         </p>
