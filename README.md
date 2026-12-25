@@ -175,3 +175,7 @@ Issues and PRs are welcome. Keep simulation math changes documented in **SIMULAT
 ## License
 
 MIT
+
+## Who can open the live app
+
+The deployed app is locked. Visitors are sent to its short demo on darlingmartech.com; a pass made by the owner opens the full app and is kept in a cookie. The lock is in `src/app-gate.ts` and `src/middleware.ts`. Local development is not locked. If you run your own copy, remove the lock.
