@@ -2,7 +2,8 @@ import type { FocusId, LevelId, MoveId, PriceId } from './model';
 
 /** The public name. The web app manifest repeats it. */
 export const GAME_NAME = 'Marketing Campaign Simulator';
-export const TAGLINE = 'A free game where you run a company’s marketing for a year';
+/** Once the leaderboard works, add "and see how your strategy compares" (owner, 2026-12-25). Visitors never read the word "game". */
+export const TAGLINE = 'Make a year of real-world marketing decisions and learn what works';
 
 export const LEVEL_COPY: Record<LevelId, { name: string; text: string }> = {
   easy: { name: 'Good footing', text: '$11,000 a quarter, a decent reputation, and tips along the way.' },

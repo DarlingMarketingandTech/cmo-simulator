@@ -172,7 +172,7 @@ function EndScreen({ setup, plans, onAgain }: { setup: Setup; plans: Plan[]; onA
     <h2>How the score works</h2>
     <p>{score.profitPoints} of 700 points came from profit, compared with doing no marketing. {score.healthPoints} of 300 came from the shape you left the company in: its rating, past customers, how many people know its name and its place in local search. Sales alone earn nothing.</p>
     <Gauges state={year.end} before={year.states[0]} />
-    <div className="again"><button className="go" onClick={() => onAgain(setup)}>Play this company again</button>
+    <div className="again"><button className="go" onClick={() => onAgain(setup)}>Run this company again</button>
       <button className="plain" onClick={() => onAgain({ ...setup, seed: Math.floor(Math.random() * 1e6) + 100 })}>Same company, different events</button>
       <button className="plain" onClick={() => onAgain()}>Change the company or level</button></div>
   </section>;
@@ -203,8 +203,8 @@ export function Game() {
           go({ ...saved, plans: [...saved.plans, { ...saved.draft, moves, ...(event ? {} : { event: undefined }) }], view: 'review' }); }} />
       : saved.view === 'review' ? <ReviewScreen setup={saved.setup} plans={saved.plans} onNext={() => go({ ...saved, view: done === 4 ? 'end' : 'plan', draft: emptyPlan() })} />
       : <EndScreen setup={saved.setup} plans={saved.plans} onAgain={setup => setup ? begin(setup) : go()} />}</main>
-    <footer className="foot"><p>A learning game with a made-up company. It simplifies real life and doesn’t predict your results. Your year is saved only in this browser.</p>
-      <p>The starting cost of a call from a search ad (${SOURCES.searchCostPerLead.value}) comes from <a href={SOURCES.searchCostPerLead.href}>{SOURCES.searchCostPerLead.label}</a>. Profit without marketing is set near the {Math.round(SOURCES.netShare.value * 1000) / 10}% of sales in <a href={SOURCES.netShare.href}>{SOURCES.netShare.label}</a> on the first level. Everything else is a game setting.</p>
+    <footer className="foot"><p>An educational simulation with a made-up company. It simplifies real life and doesn’t predict your results. Your year is saved only in this browser.</p>
+      <p>The starting cost of a call from a search ad (${SOURCES.searchCostPerLead.value}) comes from <a href={SOURCES.searchCostPerLead.href}>{SOURCES.searchCostPerLead.label}</a>. Profit without marketing is set near the {Math.round(SOURCES.netShare.value * 1000) / 10}% of sales in <a href={SOURCES.netShare.href}>{SOURCES.netShare.label}</a> on the first level. Everything else is a setting in the simulation.</p>
       <p>Made by <a href="https://darlingmartech.com/">Darling MarTech</a>.</p></footer>
   </div>;
 }

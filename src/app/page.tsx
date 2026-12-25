@@ -13,9 +13,9 @@ export default function Home() {
     <main>
       <section className="hero">
         <div><h1>{GAME_NAME}</h1>
-          <p className="lede">{TAGLINE}. Decide where the money goes, then watch which houses on the street become customers, and find out why the others didn’t.</p>
-          <p><Link className="go" href="/play">Play a year</Link></p>
-          <p className="note">Free, about ten minutes, no account.</p></div>
+          <p className="lede">{TAGLINE}. Run a home services company where every choice changes the next one: who answers the phone, what people read in your reviews, and how much work your crews can take.</p>
+          <p><Link className="go" href="/simulate">Run your year</Link></p>
+          <p className="note">A free educational simulation. About ten minutes, no account.</p></div>
         <div className="compare">
           <div><h2>One winter, no marketing</h2><Street report={before} still /></div>
           <div><h2>The same winter, three choices</h2><Street report={after} still /></div>
@@ -26,6 +26,6 @@ export default function Home() {
         <div><dt>What pays now and what pays later</dt><dd>Reminders work this month. Reviews and local search take longer and keep going.</dd></div>
         <div><dt>When to stop</dt><dd>A full schedule wastes new calls. Spending the most never wins the year by itself.</dd></div></dl></section>
     </main>
-    <footer className="foot"><p>A free learning resource from <a href="https://darlingmartech.com/">Darling MarTech</a>. The company and its results are made up, and the game doesn’t predict yours.</p></footer>
+    <footer className="foot"><p>A free learning resource from <a href="https://darlingmartech.com/">Darling MarTech</a>. The company and its results are made up, and the simulation doesn’t predict yours.</p></footer>
   </div>;
 }

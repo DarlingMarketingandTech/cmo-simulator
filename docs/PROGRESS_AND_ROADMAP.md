@@ -6,7 +6,7 @@ A free learning game for business owners. One home services company, one year, t
 
 - Phase 1: the working game, played by a few real business owners before it is promoted.
 - Phase 2: a leaderboard. Everyone plays the same challenge, no account, and the server replays the choices to check a score.
-- Phase 3: three-year games, then a restaurant, a dental office and a shop.
+- Phase 3: longer runs of up to four years, with hiring, firing and changes of strategy along the way; then a restaurant, a dental office and a shop.
 - Phase 4: promotion.
 - Follow-up: delete the first version's code once the new game has replaced it.
 

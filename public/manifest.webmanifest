@@ -1,12 +1,12 @@
 {
   "name": "Marketing Campaign Simulator",
   "short_name": "Marketing Sim",
-  "description": "A free game that shows business owners how marketing pays off, and when it doesn't.",
+  "description": "A free educational simulation: make a year of real-world marketing decisions and learn what works.",
   "display": "standalone",
   "background_color": "#10233f",
   "theme_color": "#10233f",
   "scope": "/",
-  "start_url": "/play",
+  "start_url": "/simulate",
   "icons": [
     {
       "src": "/app-icon.svg",
