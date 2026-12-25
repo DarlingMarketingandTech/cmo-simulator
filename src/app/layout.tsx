@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Figtree, Lilita_One } from "next/font/google";
 import "./globals.css";
-import "./game.css";
+import "@/town/town.css";
 import { PwaRegistrar } from '@/components/PwaRegistrar';
 import { GAME_NAME, TAGLINE } from '@/game/copy';
 
@@ -21,14 +21,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: 'default', title: GAME_NAME },
 };
 
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"] });
+const display = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-display" });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
 
-export const viewport: Viewport = { themeColor: '#10233f', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#a9d3f5', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={archivo.variable}><PwaRegistrar />{children}</body>
+      <body className={`${display.variable} ${body.variable}`}><PwaRegistrar />{children}</body>
     </html>
   );
 }

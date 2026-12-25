@@ -3,10 +3,10 @@
   "short_name": "Marketing Sim",
   "description": "A free educational simulation: make a year of real-world marketing decisions and learn what works.",
   "display": "standalone",
-  "background_color": "#10233f",
-  "theme_color": "#10233f",
+  "background_color": "#a9d3f5",
+  "theme_color": "#a9d3f5",
   "scope": "/",
-  "start_url": "/simulate",
+  "start_url": "/",
   "icons": [
     {
       "src": "/app-icon.svg",

@@ -6,7 +6,7 @@ import { ball, box, gable, iconTexture, join, shadeTexture, sign, tube, type Ico
  * every bubble, truck and lit window stands for calls and jobs in the quarter's report. */
 
 export type PlaceId = 'shop' | 'ads' | 'post' | 'online';
-export type SeasonId = 'winter' | 'spring';
+export type SeasonId = 'winter' | 'spring' | 'summer' | 'fall';
 export type Tally = { jobs: number; missed: number; rival: number; full: number; month: number };
 export type Beat = { kind: 'start' | 'month' | 'job' | 'missed' | 'rival' | 'full' | 'end'; tally: Tally; first: boolean };
 
@@ -14,6 +14,8 @@ const PITCH = 6, LOT = 1.28, HALF = 4;
 const SEASONS: Record<SeasonId, { sky: string; ground: string; lot: string; leaf: string; pine: string; sun: string; sunPower: number; fill: string; shade: string; snow: boolean }> = {
   winter: { sky: '#a9d3f5', ground: '#dfe9f8', lot: '#f4f8ff', leaf: '#eaf1fd', pine: '#3f8f7d', sun: '#ffe9c9', sunPower: 2.5, fill: '#dcebff', shade: '#aab0e2', snow: true },
   spring: { sky: '#9fe0f2', ground: '#8ed46c', lot: '#a5e27d', leaf: '#ffb3cf', pine: '#3fa564', sun: '#fff0cf', sunPower: 2.7, fill: '#e2f6ff', shade: '#6fae7a', snow: false },
+  summer: { sky: '#7fd0f5', ground: '#a9cf5c', lot: '#bfe06d', leaf: '#5fbf55', pine: '#2f9560', sun: '#fff3c4', sunPower: 3.1, fill: '#e6f6ff', shade: '#8fae5a', snow: false },
+  fall: { sky: '#f6d3b0', ground: '#d6b66a', lot: '#e2c87c', leaf: '#f08a3c', pine: '#5a8f62', sun: '#ffd9a0', sunPower: 2.6, fill: '#fff0e0', shade: '#b0895e', snow: false },
 };
 const WALLS = ['#ffd9a8', '#ff9f8a', '#8ec9f0', '#fff0d4', '#b9a5ec', '#9be0c5'], ROOFS = ['#e5533d', '#3e6fd8', '#7a4a8f', '#d9793a', '#2f8f86', '#b8435f'];
 const PLACES: Record<PlaceId, { at: [number, number]; look: number }> = { shop: { at: [0, 0], look: 1.2 }, ads: { at: [-PITCH, 0], look: 1.8 }, post: { at: [0, -PITCH], look: 1.3 }, online: { at: [PITCH, 0], look: 1.6 } };
@@ -30,7 +32,7 @@ type Van = { mesh: THREE.Group; path: THREE.Vector3[]; leg: number; gone: number
 
 export class Town {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(24, 1, 1, 200);
-  private at: PlaceId | null = null; private slow = 0; private ratio = Math.min(devicePixelRatio, 2);
+  private at: PlaceId | null = null; private slow = 0; private drawn = -1; private odd = false; private ratio = Math.min(devicePixelRatio, 2);
   private clock = new THREE.Clock(); private frame = 0; private time = 0; private still: boolean;
   private solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
   private groundMat = new THREE.MeshStandardMaterial({ roughness: 1 }); private lotMat = new THREE.MeshStandardMaterial({ roughness: 1 });
@@ -47,7 +49,7 @@ export class Town {
   constructor(private canvas: HTMLCanvasElement, still: boolean) {
     this.still = still;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 1.05;
     this.icons = Object.fromEntries((['ring', 'heart', 'coin', 'missed', 'rival', 'full'] as Icon[]).map(icon => [icon, iconTexture(icon)])) as unknown as Record<Icon, THREE.Texture>;
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.radius = 5; this.sun.shadow.normalBias = 0.04;
@@ -109,9 +111,9 @@ export class Town {
     order.forEach((spot, i) => { this.houses.find(house => house.x === spot.x && house.z === spot.z)!.index = i; this.windows.setColorAt(i, new THREE.Color('#5a7396')); });
 
     const cones = join([new THREE.ConeGeometry(0.46, 0.7, 9).translate(0, 0.72, 0), new THREE.ConeGeometry(0.36, 0.6, 9).translate(0, 1.1, 0), new THREE.ConeGeometry(0.24, 0.5, 9).translate(0, 1.46, 0)]);
-    this.many(cones, this.pineMat, pines); this.many(join([tube(0.08, 0.1, 0.45, '#8a5a44', {}, 7), tube(0.08, 0.1, 0.45, '#8a5a44', { y: 0.01 }, 7)]), this.solid, [...pines, ...puffs], false);
+    this.many(cones, this.pineMat, pines); this.many(tube(0.08, 0.1, 0.45, '#8a5a44', {}, 5), this.solid, [...pines, ...puffs], false);
     this.snowThings.push(this.many(join([new THREE.ConeGeometry(0.2, 0.36, 9).translate(0, 1.58, 0), new THREE.ConeGeometry(0.33, 0.24, 9).translate(0, 1.3, 0)]), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), pines, false));
-    this.many(join([new THREE.IcosahedronGeometry(0.46, 2).translate(0, 0.86, 0), new THREE.IcosahedronGeometry(0.33, 2).translate(0.28, 0.72, 0.16), new THREE.IcosahedronGeometry(0.31, 2).translate(-0.27, 0.78, -0.1), new THREE.IcosahedronGeometry(0.28, 2).translate(0.03, 1.18, 0.03)]), this.leafMat, puffs);
+    this.many(join([new THREE.IcosahedronGeometry(0.46, 2).translate(0, 0.86, 0), new THREE.IcosahedronGeometry(0.33, 1).translate(0.28, 0.72, 0.16), new THREE.IcosahedronGeometry(0.31, 1).translate(-0.27, 0.78, -0.1), new THREE.IcosahedronGeometry(0.28, 1).translate(0.03, 1.18, 0.03)]), this.leafMat, puffs);
 
     this.buildPlaces(); this.buildVans();
     const flakes = new Float32Array(500 * 3); for (let i = 0; i < 500; i++) flakes.set([(next() - 0.5) * 34, next() * 13, (next() - 0.5) * 34], i * 3);
@@ -307,7 +309,7 @@ export class Town {
     this.frame = requestAnimationFrame(this.tick);
     const took = this.clock.getDelta(), dt = Math.min(0.05, took) * (this.run ? this.speed : 1);
     // A slow phone gets a softer picture, then no shadows, before it gets a jerky one.
-    if (took < 0.5) this.slow = Math.max(0, this.slow + (took > 0.03 ? 1 : -2));
+    if (took < 0.5 && !this.still) this.slow = Math.max(0, this.slow + (took > 0.03 ? 1 : -2));
     if (this.slow > 45) { this.slow = 0; if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.5); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(this.size.w, this.size.h, false); } else this.sun.castShadow = false; }
     this.time += dt;
     if (this.glide) { const t = Math.min(1, (this.time - this.glide.at) / this.glide.took), k = ease(t), { from, to } = this.glide; this.view = Object.fromEntries((Object.keys(to) as (keyof Town['view'])[]).map(key => [key, from[key] + (to[key] - from[key]) * k])) as Town['view']; if (t >= 1) this.glide = undefined; }
@@ -320,6 +322,11 @@ export class Town {
     this.bubbles = this.bubbles.filter(bubble => { const age = this.time - bubble.born; if (age > bubble.life) { this.scene.remove(bubble.sprite); bubble.sprite.material.dispose(); return false; }
       const zoom = this.size.w / this.size.h > 1.05 ? 1.25 : 1, size = bubble.pop * zoom * spring(Math.min(1, age / 0.3)) * Math.min(1, (bubble.life - age) / 0.18); bubble.sprite.scale.set(size, size, 1); bubble.sprite.position.copy(bubble.base); bubble.sprite.position.y += Math.abs(Math.sin(age * 4)) * 0.08;
       bubble.sprite.material.rotation = bubble.shake ? Math.sin(age * 34) * 0.16 * (age % 0.9 < 0.5 ? 1 : 0) : 0; return true; });
+    // With motion turned off the picture rarely changes, so it is drawn a few times a second.
+    if (this.still && this.time - this.drawn < 0.2) return;
+    this.drawn = this.time;
+    // Shadows are half the drawing, and nothing here moves fast enough to need a new one every frame.
+    this.renderer.shadowMap.needsUpdate = this.still || (this.odd = !this.odd);
     this.aim(); this.renderer.render(this.scene, this.camera);
     if (this.onFrame) { const point = new THREE.Vector3(); this.onFrame(Object.fromEntries((Object.keys(PLACES) as PlaceId[]).map(id => { const { at } = PLACES[id]; point.set(at[0], { shop: 3.6, ads: 4.1, post: 3.4, online: 4.2 }[id], at[1]).project(this.camera); return [id, { x: (point.x + 1) / 2 * this.size.w, y: (1 - point.y) / 2 * this.size.h }]; })) as Record<PlaceId, { x: number; y: number }>); }
   }

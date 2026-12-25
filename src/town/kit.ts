@@ -16,7 +16,8 @@ const paint = (geometry: THREE.BufferGeometry, color: string, at: At = {}) => {
 };
 /** A box standing on `y`, with soft edges. */
 export const box = (w: number, h: number, d: number, color: string, at: At = {}, round = 0.06) =>
-  paint(new RoundedBoxGeometry(w, h, d, round > 0.075 ? 3 : 1, Math.min(round, w / 2.01, h / 2.01, d / 2.01)), color, { ...at, y: (at.y ?? 0) + h / 2 });
+  // Nobody can see a soft edge on something this small, and a plain box is a ninth of the work for a phone.
+  paint(round <= 0.03 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, round > 0.075 ? 3 : 1, Math.min(round, w / 2.01, h / 2.01, d / 2.01)), color, { ...at, y: (at.y ?? 0) + h / 2 });
 export const tube = (top: number, bottom: number, h: number, color: string, at: At = {}, sides = 14) => paint(new THREE.CylinderGeometry(top, bottom, h, sides), color, { ...at, y: (at.y ?? 0) + h / 2 });
 export const ball = (radius: number, color: string, at: At = {}, detail = 2) => paint(new THREE.IcosahedronGeometry(radius, detail), color, at);
 /** A gable roof: a triangle pulled along z, sitting on `y`. */
