@@ -5,10 +5,13 @@ import { ball, box, gable, iconTexture, join, shadeTexture, sign, tube, type Ico
 /* The town. It draws what the money model has already worked out and never decides anything itself:
  * every bubble, truck and lit window stands for calls and jobs in the quarter's report. */
 
-export type PlaceId = 'shop' | 'ads' | 'post' | 'online';
+export type PlaceId = 'shop' | 'ads' | 'post' | 'online' | 'team';
 export type SeasonId = 'winter' | 'spring' | 'summer' | 'fall';
 export type Tally = { jobs: number; missed: number; rival: number; full: number; month: number };
 export type Beat = { kind: 'start' | 'month' | 'job' | 'missed' | 'rival' | 'full' | 'end'; tally: Tally; first: boolean };
+
+/** Anything that can appear in town: a marketing choice, the office, or someone who works there. */
+export type Thing = MoveId | 'hq' | 'office' | 'marketer' | 'crews1' | 'crews2' | 'crews3';
 
 const PITCH = 6, LOT = 1.28, HALF = 4;
 const SEASONS: Record<SeasonId, { sky: string; ground: string; lot: string; leaf: string; pine: string; sun: string; sunPower: number; fill: string; shade: string; snow: boolean }> = {
@@ -18,7 +21,7 @@ const SEASONS: Record<SeasonId, { sky: string; ground: string; lot: string; leaf
   fall: { sky: '#f6d3b0', ground: '#d6b66a', lot: '#e2c87c', leaf: '#f08a3c', pine: '#5a8f62', sun: '#ffd9a0', sunPower: 2.6, fill: '#fff0e0', shade: '#b0895e', snow: false },
 };
 const WALLS = ['#ffd9a8', '#ff9f8a', '#8ec9f0', '#fff0d4', '#b9a5ec', '#9be0c5'], ROOFS = ['#e5533d', '#3e6fd8', '#7a4a8f', '#d9793a', '#2f8f86', '#b8435f'];
-const PLACES: Record<PlaceId, { at: [number, number]; look: number }> = { shop: { at: [0, 0], look: 1.2 }, ads: { at: [-PITCH, 0], look: 1.8 }, post: { at: [0, -PITCH], look: 1.3 }, online: { at: [PITCH, 0], look: 1.6 } };
+const PLACES: Record<PlaceId, { at: [number, number]; look: number }> = { shop: { at: [0, 0], look: 1.2 }, ads: { at: [-PITCH, 0], look: 1.8 }, post: { at: [0, -PITCH], look: 1.3 }, online: { at: [PITCH, 0], look: 1.6 }, team: { at: [0, PITCH], look: 1.2 } };
 
 const random = (seed: number) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -41,7 +44,7 @@ export class Town {
   private snowThings: THREE.Object3D[] = []; private flakes!: THREE.Points;
   private houses: House[] = []; private windows!: THREE.InstancedMesh; private icons: Record<Icon, THREE.Texture>;
   private bubbles: Bubble[] = []; private vans: Van[] = []; private rivals: Van[] = []; private vanShape!: { yours: THREE.BufferGeometry; rival: THREE.BufferGeometry; badge: THREE.BufferGeometry };
-  private extras: Partial<Record<MoveId, THREE.Object3D[]>> = {}; private grown = new Map<THREE.Object3D, { from: number; to: number; at: number }>(); private spinners: THREE.Object3D[] = [];
+  private extras: Partial<Record<Thing, THREE.Object3D[]>> = {}; private pond!: THREE.Object3D; private grown = new Map<THREE.Object3D, { from: number; to: number; at: number }>(); private spinners: THREE.Object3D[] = [];
   private view = { x: 0, z: 0, y: 0, width: 17, lift: 0 }; private glide?: { from: Town['view']; to: Town['view']; at: number; took: number };
   private run?: { queue: { at: number; house: House; kind: Outcome }[]; waiting: { house: House; kind: Outcome }[]; total: Record<Outcome, number>; shown: Record<Outcome, number>; tally: Tally; at: number; length: number; seen: Set<string>; onBeat: (beat: Beat) => void; ending?: number };
   private size = { w: 1, h: 1 }; speed = 1; onFrame?: (spots: Record<PlaceId, { x: number; y: number }>) => void;
@@ -83,8 +86,9 @@ export class Town {
     const special = Object.values(PLACES).map(place => place.at.map(v => v / PITCH).join());
     for (let i = -HALF; i <= HALF; i++) for (let j = -HALF; j <= HALF; j++) {
       const x = i * PITCH, z = j * PITCH; lots.push({ x, z });
-      if (special.includes(`${i},${j}`)) { shades.push({ x, z, size: 3.4 }); continue; }
+      // A pond until the second year, when the office is built on it.
       if (i === 0 && j === 1) { this.park(x, z, puffs, pines); continue; }
+      if (special.includes(`${i},${j}`)) { shades.push({ x, z, size: 3.4 }); continue; }
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         const hx = x + sx * LOT, hz = z + sz * LOT;
         if (next() < 0.1) { puffs.push({ x: hx, z: hz, size: 1.1 }, { x: hx + 0.7, z: hz - 0.5, size: 0.7 }); pines.push({ x: hx - 0.6, z: hz + 0.5, size: 0.8 }); continue; }
@@ -115,18 +119,18 @@ export class Town {
     this.snowThings.push(this.many(join([new THREE.ConeGeometry(0.2, 0.36, 9).translate(0, 1.58, 0), new THREE.ConeGeometry(0.33, 0.24, 9).translate(0, 1.3, 0)]), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), pines, false));
     this.many(join([new THREE.IcosahedronGeometry(0.46, 2).translate(0, 0.86, 0), new THREE.IcosahedronGeometry(0.33, 1).translate(0.28, 0.72, 0.16), new THREE.IcosahedronGeometry(0.31, 1).translate(-0.27, 0.78, -0.1), new THREE.IcosahedronGeometry(0.28, 1).translate(0.03, 1.18, 0.03)]), this.leafMat, puffs);
 
-    this.buildPlaces(); this.buildVans();
+    this.buildPlaces(); this.buildOffice(); this.buildVans();
     const flakes = new Float32Array(500 * 3); for (let i = 0; i < 500; i++) flakes.set([(next() - 0.5) * 34, next() * 13, (next() - 0.5) * 34], i * 3);
     this.flakes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(flakes, 3)), new THREE.PointsMaterial({ color: '#ffffff', size: 0.13, map: this.dot(), transparent: true, depthWrite: false, opacity: 0.95 })); this.flakes.frustumCulled = false; this.scene.add(this.flakes);
   }
   private dot() { return sign(32, 32, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(16, 16, 13, 0, 7); c.fill(); }); }
   private park(x: number, z: number, puffs: { x: number; z: number; size: number }[], pines: { x: number; z: number; size: number }[]) {
-    this.add(join([tube(1.35, 1.35, 0.04, '#cfd9ea', { y: 0.06 }, 28), tube(1.2, 1.2, 0.05, '#79c6ef', { y: 0.06 }, 28)]), this.solid, x, z);
+    this.pond = this.add(join([tube(1.35, 1.35, 0.04, '#cfd9ea', { y: 0.06 }, 28), tube(1.2, 1.2, 0.05, '#79c6ef', { y: 0.06 }, 28)]), this.solid, x, z);
     for (const [dx, dz, size] of [[-1.7, -1.6, 1], [1.7, -1.5, 0.9], [-1.7, 1.5, 0.8]]) puffs.push({ x: x + dx, z: z + dz, size });
     pines.push({ x: x + 1.7, z: z + 1.6, size: 0.9 }, { x: x - 0.2, z: z - 1.8, size: 0.8 });
   }
 
-  private grow(id: MoveId, object: THREE.Object3D, parent: THREE.Object3D) { object.scale.setScalar(0.0001); object.visible = false; parent.add(object); (this.extras[id] ??= []).push(object); return object; }
+  private grow(id: Thing, object: THREE.Object3D, parent: THREE.Object3D) { object.scale.setScalar(0.0001); object.visible = false; parent.add(object); (this.extras[id] ??= []).push(object); return object; }
   private picture(texture: THREE.Texture, w: number, h: number, x: number, y: number, z: number, turn = 0) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false })); mesh.position.set(x, y, z); mesh.rotation.y = turn; return mesh;
   }
@@ -175,6 +179,20 @@ export class Town {
     const rating = new THREE.Group(); rating.add(this.picture(sign(500, 130, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(4, 4, 492, 122, 61); c.fill(); for (let i = 0; i < 5; i++) { c.fillStyle = '#ffb81f'; c.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 17 : 39, a = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(76 + i * 87 + Math.cos(a) * r, 67 + Math.sin(a) * r); } c.fill(); } }), 2.3, 0.6, 0, 3.85, 0.1)); this.grow('reviews', rating, phone);
   }
 
+  private buildOffice() {
+    const lot = new THREE.Group(); lot.position.set(PLACES.team.at[0], 0, PLACES.team.at[1]); this.scene.add(lot);
+    const office = new THREE.Group(), glass = '#cdeaff';
+    this.add(join([box(2.9, 1.25, 1.7, '#9be0c5', { y: 0.06, z: -0.5 }, 0.1), box(3.05, 0.16, 1.85, '#2f8f86', { y: 1.28, z: -0.5 }, 0.06), box(1.7, 0.95, 1.5, '#c9f0de', { x: -0.5, y: 1.42, z: -0.55 }, 0.08), box(1.86, 0.18, 1.66, '#2f8f86', { x: -0.5, y: 2.34, z: -0.55 }, 0.06),
+      box(0.56, 0.86, 0.08, '#3a2f5c', { x: 0.95, y: 0.06, z: 0.36 }, 0.03), box(0.8, 0.09, 0.42, '#e5533d', { x: 0.95, y: 0.98, z: 0.52 }, 0.03), ...[-1, -0.25].map(x => box(0.56, 0.5, 0.06, glass, { x, y: 0.42, z: 0.35 }, 0.03)), ...[-0.85, -0.15].map(x => box(0.48, 0.44, 0.06, glass, { x, y: 1.66, z: 0.2 }, 0.03)),
+      box(3.2, 0.04, 1.3, '#c9c3da', { y: 0.06, z: 1.05 }, 0.02)]), this.solid, 0, 0, 0, office);
+    office.add(this.picture(sign(300, 130, c => { c.fillStyle = '#33285a'; c.beginPath(); c.roundRect(4, 4, 292, 122, 30); c.fill(); c.fillStyle = '#ffc928'; c.font = '800 66px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('Office', 150, 88); }), 1.3, 0.56, 0.72, 1.86, 0.32)); this.grow('hq', office, lot);
+    // Everyone on the payroll stands outside, so hiring and letting go can be seen from across town.
+    const person = (body: string, skin: string, hat: string) => join([tube(0.16, 0.2, 0.42, body, { y: 0.1 }, 12), ball(0.17, skin, { y: 0.66 }), tube(0.17, 0.18, 0.1, hat, { y: 0.72 }, 12)]);
+    const stand = (id: Thing, people: [number, number, string, string, string][]) => { const group = new THREE.Group(); for (const [x, z, body, skin, hat] of people) this.add(person(body, skin, hat), this.solid, x, z, 0, group); this.grow(id, group, lot); };
+    stand('office', [[0.45, 0.95, '#e5533d', '#c98a5e', '#3a2f5c']]); stand('marketer', [[1.35, 1.1, '#ff6f91', '#ffd9a8', '#8a5a44']]);
+    stand('crews1', [[-0.15, 1.35, '#3d7be0', '#ffd9a8', '#ffc21a'], [-0.5, 1.15, '#3d7be0', '#8a5a44', '#ffc21a']]); stand('crews2', [[-0.95, 1.4, '#3d7be0', '#c98a5e', '#ffc21a'], [-1.25, 1.05, '#3d7be0', '#ffd9a8', '#ffc21a']]); stand('crews3', [[0.2, 1.7, '#3d7be0', '#8a5a44', '#ffc21a'], [-0.55, 1.75, '#3d7be0', '#ffd9a8', '#ffc21a']]);
+  }
+
   private buildVans() {
     const van = (body: string, band: string, trim: string) => join([box(1.12, 0.5, 0.56, body, { y: 0.14 }, 0.11), box(0.72, 0.36, 0.53, body, { x: -0.16, y: 0.5 }, 0.12), box(0.34, 0.26, 0.5, '#cdeaff', { x: 0.17, y: 0.55 }, 0.09), box(1.14, 0.1, 0.58, band, { y: 0.32 }, 0.03), box(0.08, 0.11, 0.42, '#fff7d6', { x: 0.55, y: 0.3 }, 0.03), box(0.72, 0.05, 0.08, trim, { x: -0.14, y: 0.9, z: -0.13 }, 0.02), box(0.72, 0.05, 0.08, trim, { x: -0.14, y: 0.9, z: 0.13 }, 0.02),
       ...[[-0.33, 0.27], [0.33, 0.27], [-0.33, -0.27], [0.33, -0.27]].map(([x, z]) => tinted(new THREE.CylinderGeometry(0.145, 0.145, 0.12, 14).rotateX(Math.PI / 2).translate(x, 0.15, z).toNonIndexed(), '#2f2a45'))]);
@@ -188,13 +206,13 @@ export class Town {
     if (kind === 'yours') { const badge = this.add(this.vanShape.badge, this.solid, 0, 0, 0, mesh); badge.scale.setScalar(this.chosen.trucks ? 1 : 0.0001); badge.visible = Boolean(this.chosen.trucks); (this.extras.trucks ??= []).push(badge); }
     this.scene.add(mesh); return { mesh, path: [], leg: 0, gone: 0, speed: 5.2, wait: 0, side };
   }
-  private park3() { this.vans.forEach((van, i) => { van.path = []; van.job = undefined; van.mesh.position.set([-0.35, 1.1, 2.2, -1.6, 0.35][i], 0.05, [1.75, 1.75, 1.2, 1.9, PITCH / 2 + 0.3][i]); van.mesh.rotation.y = [-1.15, -1.15, -0.4, -1.9, 0][i]; }); }
+  private park3() { this.vans.forEach((van, i) => { van.path = []; van.job = undefined; van.mesh.position.set([-0.35, 1.1, 2.2, -1.6, 0.35, -1.2, 1.9, -2.75][i], 0.05, [1.75, 1.75, 1.2, 1.9, PITCH / 2 + 0.3][Math.min(i, 4)]); van.mesh.rotation.y = [-1.15, -1.15, -0.4, -1.9][i] ?? 0; }); }
 
   /* ---- What the player changes ---- */
-  private chosen: Partial<Record<MoveId, number>> = {};
-  setMoves(moves: Partial<Record<MoveId, number>>) {
-    this.chosen = moves;
-    for (const id of Object.keys(this.extras) as MoveId[]) for (const object of this.extras[id]!) {
+  private chosen: Partial<Record<Thing, number>> = {};
+  setMoves(moves: Partial<Record<Thing, number>>) {
+    this.chosen = moves; this.pond.visible = !moves.hq;
+    for (const id of Object.keys(this.extras) as Thing[]) for (const object of this.extras[id]!) {
       const to = moves[id] ? (id === 'search' ? 1 : id === 'social' || id === 'mail' ? 0.85 + 0.15 * moves[id]! : 1) : 0.0001;
       const now = this.grown.get(object); if ((now?.to ?? 0.0001) === to) continue;
       object.visible = true; this.grown.set(object, { from: object.scale.x, to, at: this.time });
@@ -224,9 +242,10 @@ export class Town {
     for (const kind of opening) mixed.splice(mixed.indexOf(kind), 1); mixed.unshift(...opening);
     const wide = this.size.w / this.size.h > 1.05, near = this.houses.filter(house => Math.abs(house.x - house.z) / Math.SQRT2 < (wide ? 13 : 6.6) && Math.abs(house.x + house.z) / Math.SQRT2 < (wide ? 10 : 13)).map(house => ({ house, at: next() + Math.hypot(house.x, house.z) / 22 })).sort((a, b) => a.at - b.at).map(item => item.house);
     this.houses.forEach(house => this.light(house, '#5a7396'));
-    const crews = 3 + (this.chosen.crew ? 2 : 0);
+    const { crew, crews1, crews2, crews3 } = this.chosen, crews = 3 + (crew ? 2 : 0) + Number(Boolean(crews1)) + Number(Boolean(crews2)) + Number(Boolean(crews3));
+    while (this.vans.length > crews) { const { mesh } = this.vans.pop()!; this.scene.remove(mesh); this.extras.trucks = this.extras.trucks!.filter(badge => badge.parent !== mesh); }
     while (this.vans.length < crews) this.vans.push(this.makeVan('yours', this.vans.length));
-    this.vans.forEach((van, i) => { van.mesh.position.set([0, 1.2, -1.2, 2.2, -2.2][i], 0.05, PITCH / 2); });
+    this.vans.forEach((van, i) => { van.mesh.position.set([0, 1.2, -1.2, 2.2, -2.2, 3.4, -3.4, 4.600][i], 0.05, PITCH / 2); });
     this.run = { queue: mixed.map((kind, i) => ({ kind, at: 0.5 + i / mixed.length * length, house: near[i % near.length] })), waiting: [], total, shown: { regular: 0, new: 0, missed: 0, rival: 0, full: 0 }, tally: { jobs: 0, missed: 0, rival: 0, full: 0, month: 0 }, at: 0, length, seen: new Set(), onBeat };
     this.run.shown = Object.fromEntries((Object.keys(total) as Outcome[]).map(kind => [kind, mixed.filter(item => item === kind).length])) as Record<Outcome, number>;
     this.beat('start');
@@ -328,7 +347,7 @@ export class Town {
     // Shadows are half the drawing, and nothing here moves fast enough to need a new one every frame.
     this.renderer.shadowMap.needsUpdate = this.still || (this.odd = !this.odd);
     this.aim(); this.renderer.render(this.scene, this.camera);
-    if (this.onFrame) { const point = new THREE.Vector3(); this.onFrame(Object.fromEntries((Object.keys(PLACES) as PlaceId[]).map(id => { const { at } = PLACES[id]; point.set(at[0], { shop: 3.6, ads: 4.1, post: 3.4, online: 4.2 }[id], at[1]).project(this.camera); return [id, { x: (point.x + 1) / 2 * this.size.w, y: (1 - point.y) / 2 * this.size.h }]; })) as Record<PlaceId, { x: number; y: number }>); }
+    if (this.onFrame) { const point = new THREE.Vector3(); this.onFrame(Object.fromEntries((Object.keys(PLACES) as PlaceId[]).map(id => { const { at } = PLACES[id]; point.set(at[0], { shop: 3.6, ads: 4.1, post: 3.4, online: 4.2, team: 3.4 }[id], at[1]).project(this.camera); return [id, { x: (point.x + 1) / 2 * this.size.w, y: (1 - point.y) / 2 * this.size.h }]; })) as Record<PlaceId, { x: number; y: number }>); }
   }
   dispose() { cancelAnimationFrame(this.frame); this.frame = 0; this.run = undefined; this.scene.traverse(item => { const mesh = item as THREE.Mesh; mesh.geometry?.dispose?.(); }); this.renderer.dispose(); }
 }

@@ -118,7 +118,7 @@ test('the same choices always give the same year, and an impossible plan is refu
 test('the money adds up, and nobody does more jobs than the crews can handle', () => {
   every(setup => {
     for (const report of play(setup, sensible).year.reports) {
-      expect(report.profit).toBeCloseTo(report.revenue - report.jobCosts - report.overhead - report.spend, 5);
+      expect(report.profit).toBeCloseTo(report.revenue - report.jobCosts - report.overhead - report.wages - report.spend, 5);
       expect(report.slotsUsed).toBeLessThanOrEqual(report.slots + 0.001);
       expect(report.answered).toBeLessThanOrEqual(report.callsTotal);
       expect(report.booked).toBeLessThanOrEqual(report.answered);

@@ -1,4 +1,4 @@
-import type { FocusId, LevelId, MoveId, PriceId } from './model';
+import type { FocusId, LevelId, MoveId, PriceId, StaffId } from './model';
 
 /** The public name. The web app manifest repeats it. */
 export const GAME_NAME = 'Marketing Campaign Simulator';
@@ -28,6 +28,13 @@ export const MOVE_COPY: Record<MoveId, { name: string; text: string; sizes: stri
   trucks: { name: 'Letter the trucks', text: 'Your name and number on every truck and yard sign.', sizes: ['No', 'Yes'], tip: 'You pay once and people see it every day.', without: 'lettering the trucks', once: 'Done. People keep seeing it.' },
   crew: { name: 'Add a crew', text: 'Two more people for this season, about 60 more jobs.', sizes: ['No', 'Yes'], tip: 'Only pays when you have more work than you can do.', without: 'adding a crew' },
 };
+/** People who stay on the payroll, from the second year. */
+export const STAFF_COPY: Record<StaffId, { name: string; text: string; without: string }> = {
+  office: { name: 'Office manager', text: 'Answers the phone, wins a few more of the calls and keeps up with regulars. You won’t need the answering service.', without: 'an office manager' },
+  crews: { name: 'Crews', text: 'Two people and a truck, about 60 more jobs each season. New crews manage about half of that at first.', without: 'another crew' },
+  marketer: { name: 'Marketing person', text: 'Gets more calls from the same ads, postcards and posts. Only pays if you give them something to work with.', without: 'a marketing person' },
+};
+export const YEAR_WORD = ['one', 'two', 'three', 'four'] as const;
 export const GROUPS: { title: string; moves: MoveId[] }[] = [
   { title: 'Win more of the calls you get', moves: ['phones', 'website', 'reviews'] },
   { title: 'Get more calls', moves: ['reminders', 'search', 'local', 'mail', 'social', 'trucks'] },
@@ -64,6 +71,21 @@ export const EVENT_COPY: Record<string, { title: string; text: string; choices: 
   truck: { title: 'A truck breaks down', text: 'It’s the one with all the tools in it.', choices: {
     repair: { name: 'Fix it today', text: 'Back on the road tomorrow.' },
     wait: { name: 'Wait for the part', text: 'You can do about 30 fewer jobs.' } } },
+  coldsnap: { title: 'A hard freeze', text: 'Pipes are bursting and heaters are quitting all across town.', choices: {
+    nights: { name: 'Work nights', text: 'More calls, and people on the clock to take them.' },
+    regulars: { name: 'Look after regulars', text: 'Your own customers come first, and they tell their neighbors.' } } },
+  poached: { title: 'Someone wants to hire your best crew', text: 'Another company offered them more money.', choices: {
+    raise: { name: 'Pay them a bonus', text: 'They stay, and customers keep seeing the same faces.' },
+    goodbye: { name: 'Let them take it', text: 'You can do about 35 fewer jobs while you replace them.' } } },
+  rentals: { title: 'A landlord asks you to look after 40 rentals', text: 'It’s steady work, and they want a discount.', choices: {
+    yes: { name: 'Take it on', text: 'More repeat jobs this season, and a little less profit on each job.' },
+    no: { name: 'Politely say no', text: 'You keep the time for your own customers.' } } },
+  paper: { title: 'The local paper wants a story', text: 'They’re writing about companies people trust.', choices: {
+    photos: { name: 'Show them around', text: 'A morning with a photographer. A lot more people learn your name.' },
+    quote: { name: 'Send a quote', text: 'A short mention near the back.' } } },
+  materials: { title: 'Parts are getting more expensive', text: 'Your supplier raises prices next week.', choices: {
+    stock: { name: 'Stock up today', text: 'You buy at the old price.' },
+    absorb: { name: 'Pay as you go', text: 'Every job this season costs a bit more to do.' } } },
 };
 
 export const RANKS = [
