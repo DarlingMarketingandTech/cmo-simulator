@@ -6,7 +6,7 @@ import { PwaRegistrar } from '@/components/PwaRegistrar';
 import { GAME_NAME, TAGLINE } from '@/game/copy';
 
 const title = `${GAME_NAME}: ${TAGLINE[0].toLowerCase()}${TAGLINE.slice(1)}`;
-const description = "Run a made-up home services company for a year, decide where the marketing money goes, and see why it paid off or didn't. A free educational simulation, no account.";
+const description = "Run a made-up home services company or restaurant for a year, decide where the marketing money goes, and see why it paid off or didn't. A free educational simulation, no account.";
 const url = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002';
 
 export const metadata: Metadata = {
