@@ -75,8 +75,8 @@ export default function LandingPage() {
       </section>
 
       <p className="mx-auto w-full max-w-5xl px-6 pb-10 text-sm text-[var(--ink-soft)]">
-        Made by Darling MarTech.{' '}
-        <a className="underline underline-offset-4" href="https://darlingmartech.com/tools/cmo-simulator">Get your own version</a>
+        A free learning resource from Darling MarTech.{' '}
+        <a className="underline underline-offset-4" href="https://darlingmartech.com/">Visit darlingmartech.com</a>
       </p>
     </main>
   );
