@@ -1,6 +1,6 @@
 # CMO Simulator
 
-> **The current game is `/simulate`.** See "Current game" in [docs/PROGRESS_AND_ROADMAP.md](./docs/PROGRESS_AND_ROADMAP.md). The rest of this file describes the first version, which now redirects there.
+> **The current game is `/`.** See "Current game" in [docs/PROGRESS_AND_ROADMAP.md](./docs/PROGRESS_AND_ROADMAP.md). The rest of this file describes the first version, which now redirects there.
 
 Educational marketing strategy simulation built with **Next.js 15** (App Router) and **TypeScript**. You run a four-quarter year as CMO: allocate budget to tactics, react to wildcard events, optionally place a strategic bet in Q3, and review outcomes against revenue, profit, market share, satisfaction, and brand awareness.
 
