@@ -21,4 +21,6 @@ Access 47k tokens of past work via get_observations([IDs]) or mem-search skill.
 
 Read [docs/PROGRESS_AND_ROADMAP.md](docs/PROGRESS_AND_ROADMAP.md) before changing the play path, scoring, or visual design.
 
-The player path is Home (`/sim`) and one screen (`/sim/play`). Do not add sidebar destinations for quarters, campaigns, pipeline, or analytics. Scoring edits start in `processQuarterAdvance`, then `buildSimulationScoreBreakdowns`, then the review copy. The fixed-plan overall score spans 46–67. Do not collapse that band without a new baseline snapshot.
+The live game is `/` (front page) and `/simulate` (`src/components/game/`, styles in `src/app/game.css`). Its money model, scoring and wording are in `src/game/`: `model.ts`, `score.ts`, `copy.ts`. Everything is a pure function of the setup, the plans and the seed, so a year can be replayed. Change a number only with `npx jest src/game` passing: those tests hold the promises the game makes (sensible marketing pays, careless marketing loses, spending the most is not a strategy). If a change moves the best possible year, update `BEST` in `score.ts`. The public name is Marketing Campaign Simulator (`GAME_NAME`); never show visitors "CMO" or the word "game".
+
+The first version (`/sim`, `src/lib/engine`, `simMachine.ts`, the Supabase saves) is no longer reachable by players; `next.config.ts` redirects its pages to `/simulate`. Do not build on it.

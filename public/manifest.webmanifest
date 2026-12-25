@@ -1,13 +1,12 @@
 {
-  "name": "CMO Simulator",
-  "short_name": "CMO Sim",
-  "description": "A mobile-first executive marketing strategy lab with quarter planning, CRM views, and debrief insights.",
+  "name": "Marketing Campaign Simulator",
+  "short_name": "Marketing Sim",
+  "description": "A free educational simulation: make a year of real-world marketing decisions and learn what works.",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f4f7fb",
-  "theme_color": "#f4f7fb",
+  "background_color": "#10233f",
+  "theme_color": "#10233f",
   "scope": "/",
-  "start_url": "/sim/setup",
+  "start_url": "/simulate",
   "icons": [
     {
       "src": "/app-icon.svg",

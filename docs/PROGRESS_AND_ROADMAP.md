@@ -1,4 +1,16 @@
-# CMO Simulator progress and roadmap
+# Marketing Campaign Simulator progress and roadmap (formerly CMO Simulator)
+
+## Current game (December 2026)
+
+A free learning game for business owners. One home services company, one year, three levels, an explanation after every quarter. Code: `src/game/` and `src/components/game/`.
+
+- Phase 1: the working game, played by a few real business owners before it is promoted.
+- Phase 2: a leaderboard. Everyone plays the same challenge, no account, and the server replays the choices to check a score.
+- Phase 3: longer runs of up to four years, with hiring, firing and changes of strategy along the way; then a restaurant, a dental office and a shop.
+- Phase 4: promotion.
+- Follow-up: delete the first version's code once the new game has replaced it.
+
+Everything below describes the first version, which players can no longer reach.
 
 Date: 2026-11-01
 Branch: `fix/simulator-roadmap`
