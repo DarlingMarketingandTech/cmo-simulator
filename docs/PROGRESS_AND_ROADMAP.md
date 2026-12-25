@@ -2,7 +2,7 @@
 
 ## Current game (December 2026)
 
-A free learning game for business owners. One home services company, one year, three levels, an explanation after every quarter. Code: `src/game/` and `src/components/game/`.
+A free learning game for business owners. One home services company, one year, three levels, an explanation after every quarter. Played in a 3D town with a walkthrough. Code: `src/game/` (numbers) and `src/town/` (everything you see).
 
 - Phase 1: the working game, played by a few real business owners before it is promoted.
 - Phase 2: a leaderboard. Everyone plays the same challenge, no account, and the server replays the choices to check a score.

@@ -6,9 +6,9 @@ export const GAME_NAME = 'Marketing Campaign Simulator';
 export const TAGLINE = 'Make a year of real-world marketing decisions and learn what works';
 
 export const LEVEL_COPY: Record<LevelId, { name: string; text: string }> = {
-  easy: { name: 'Good footing', text: '$11,000 a quarter, a decent reputation, and tips along the way.' },
-  normal: { name: 'Getting by', text: '$9,000 a quarter. One call in three goes unanswered.' },
-  hard: { name: 'Uphill', text: '$7,000 a quarter, a tired website, a so-so rating and a strong rival.' },
+  easy: { name: 'Good footing', text: '$11,000 a season, a decent reputation and a steady phone.' },
+  normal: { name: 'Getting by', text: '$9,000 a season. One call in three goes unanswered.' },
+  hard: { name: 'Uphill', text: '$7,000 a season, a tired website, a so-so rating and a strong rival.' },
 };
 export const FOCUS_COPY: Record<FocusId, { name: string; text: string }> = {
   urgent: { name: 'Urgent repairs', text: 'Plenty of calls at about $560 a job. People pick whoever answers.' },
@@ -17,16 +17,16 @@ export const FOCUS_COPY: Record<FocusId, { name: string; text: string }> = {
 };
 
 export const MOVE_COPY: Record<MoveId, { name: string; text: string; sizes: string[]; tip: string; without: string; once?: string }> = {
-  phones: { name: 'Answer every call', text: 'An answering service picks up when you can’t, for this quarter.', sizes: ['No', 'Yes'], tip: 'It makes every ad you buy work harder.', without: 'answering every call' },
-  website: { name: 'Fix the website', text: 'Fast on a phone, clear prices, easy to call from.', sizes: ['No', 'Yes'], tip: 'You pay once and it helps every quarter after.', without: 'fixing the website', once: 'Done. It keeps working.' },
-  reviews: { name: 'Ask for reviews', text: 'A short note after each job. Your rating climbs over the next quarters.', sizes: ['No', 'Yes'], tip: 'A better rating wins more jobs and lets you charge more.', without: 'asking for reviews' },
-  reminders: { name: 'Remind past customers', text: 'An email and a text to people who already know you.', sizes: ['No', 'Yes'], tip: 'Your cheapest work. It weakens if you send it every quarter.', without: 'reminding past customers' },
+  phones: { name: 'Answer every call', text: 'An answering service picks up when you can’t, for this season.', sizes: ['No', 'Yes'], tip: 'It makes every ad you buy work harder.', without: 'answering every call' },
+  website: { name: 'Fix the website', text: 'Fast on a phone, clear prices, easy to call from.', sizes: ['No', 'Yes'], tip: 'You pay once and it helps every season after.', without: 'fixing the website', once: 'Done. It keeps working.' },
+  reviews: { name: 'Ask for reviews', text: 'A short note after each job. Your rating climbs over the next seasons.', sizes: ['No', 'Yes'], tip: 'A better rating wins more jobs and lets you charge more.', without: 'asking for reviews' },
+  reminders: { name: 'Remind past customers', text: 'An email and a text to people who already know you.', sizes: ['No', 'Yes'], tip: 'Your cheapest work. It weakens if you send it every season.', without: 'reminding past customers' },
   search: { name: 'Search ads', text: 'Show up when someone nearby looks for help right now.', sizes: ['None', 'Small', 'Medium', 'Large'], tip: 'Each extra dollar buys a little less than the last.', without: 'search ads' },
-  local: { name: 'Local search results', text: 'Keep your map listing and pages in order. Starts working next quarter.', sizes: ['No', 'Yes'], tip: 'Slow to start, then it brings calls you don’t pay for one by one.', without: 'local search work' },
+  local: { name: 'Local search results', text: 'Keep your map listing and pages in order. Starts working next season.', sizes: ['No', 'Yes'], tip: 'Slow to start, then it brings calls you don’t pay for one by one.', without: 'local search work' },
   mail: { name: 'Postcards', text: 'Mail the streets around your recent jobs.', sizes: ['None', 'Some streets', 'More streets'], tip: 'Works better once people have heard of you.', without: 'postcards' },
   social: { name: 'Social posts and ads', text: 'Before-and-after photos to people in your area.', sizes: ['None', 'Small', 'Medium'], tip: 'Few calls this week. More people recognize your name later.', without: 'social posts' },
   trucks: { name: 'Letter the trucks', text: 'Your name and number on every truck and yard sign.', sizes: ['No', 'Yes'], tip: 'You pay once and people see it every day.', without: 'lettering the trucks', once: 'Done. People keep seeing it.' },
-  crew: { name: 'Add a crew', text: 'Two more people for this quarter, about 60 more jobs.', sizes: ['No', 'Yes'], tip: 'Only pays when you have more work than you can do.', without: 'adding a crew' },
+  crew: { name: 'Add a crew', text: 'Two more people for this season, about 60 more jobs.', sizes: ['No', 'Yes'], tip: 'Only pays when you have more work than you can do.', without: 'adding a crew' },
 };
 export const GROUPS: { title: string; moves: MoveId[] }[] = [
   { title: 'Win more of the calls you get', moves: ['phones', 'website', 'reviews'] },
@@ -48,7 +48,7 @@ export const EVENT_COPY: Record<string, { title: string; text: string; choices: 
     makeright: { name: 'Go back and fix it', text: 'It costs a visit and earns a better review.' },
     reply: { name: 'Reply politely', text: 'It softens the damage.' },
     ignore: { name: 'Leave it', text: 'Nothing to do today. People will keep reading it.' } } },
-  backlog: { title: 'People you turned away are talking', text: 'You had more work than you could do last quarter.', choices: {
+  backlog: { title: 'People you turned away are talking', text: 'You had more work than you could do last season.', choices: {
     callback: { name: 'Call them back', text: 'Offer the first open dates.' },
     moveon: { name: 'Move on', text: 'They’ll find someone else.' } } },
   neighbors: { title: 'A neighborhood group recommends you', text: 'Forty people are asking who you are.', choices: {
@@ -69,8 +69,10 @@ export const EVENT_COPY: Record<string, { title: string; text: string; choices: 
 export const RANKS = [
   { from: 800, name: 'The one everybody calls', text: 'Marketing paid for itself many times over, and next year starts ahead.' },
   { from: 600, name: 'First name people think of', text: 'Your spending worked together, and it shows in the profit.' },
-  { from: 400, name: 'Paying its way', text: 'Marketing earned more than it cost. A few leaks kept it from earning more.' },
-  { from: 200, name: 'Just about breaking even', text: 'Some moves worked, and others ate what they earned.' },
-  { from: 0, name: 'The money pit', text: 'This is what marketing feels like when the pieces don’t connect. Look at the moves below, then try again.' },
+  { from: 400, name: 'Growing on purpose', text: 'Marketing earned well over what it cost. A few leaks kept it from earning more.' },
+  { from: 200, name: 'Paying its way', text: 'Marketing earned more than it cost. Some choices did the work, and others ate into it.' },
+  { from: 0, name: 'Off the ground', text: 'Marketing came out ahead, with a lot of money still on the table. Look at the choices below, then try again.' },
 ];
-export const rankFor = (score: number) => RANKS.find(rank => score >= rank.from)!;
+const PIT = { from: 0, name: 'The money pit', text: 'This is what marketing feels like when the pieces don’t connect. Look at the choices below, then try again.' };
+/** A year that marketing left poorer is the money pit, whatever else went well. A year it left richer never is. */
+export const rankFor = (score: number, gain: number) => gain < 0 ? PIT : RANKS.find(rank => score >= rank.from)!;
