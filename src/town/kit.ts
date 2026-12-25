@@ -14,6 +14,7 @@ const paint = (geometry: THREE.BufferGeometry, color: string, at: At = {}) => {
   plain.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(at.x ?? 0, at.y ?? 0, at.z ?? 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(at.rx ?? 0, at.ry ?? 0, at.rz ?? 0)), new THREE.Vector3(1, 1, 1)));
   return plain;
 };
+export const paintShape = paint;
 /** A box standing on `y`, with soft edges. */
 export const box = (w: number, h: number, d: number, color: string, at: At = {}, round = 0.06) =>
   // Nobody can see a soft edge on something this small, and a plain box is a ninth of the work for a phone.
@@ -36,9 +37,10 @@ export function shadeTexture() {
 }
 
 /* ---- Bubbles over the houses ---- */
-export type Icon = 'ring' | 'heart' | 'coin' | 'missed' | 'rival' | 'full';
+export type Icon = 'ring' | 'hungry' | 'heart' | 'coin' | 'missed' | 'rival' | 'full';
 const ICONS: Record<Icon, { back: string; draw: (c: CanvasRenderingContext2D) => void }> = {
   ring: { back: '#ffffff', draw: c => handset(c, '#2b7de0') },
+  hungry: { back: '#ffffff', draw: c => { c.fillStyle = '#e5533d'; for (const x of [38, 47, 56]) { c.beginPath(); c.roundRect(x, 27, 5, 20, 2); c.fill(); } c.beginPath(); c.roundRect(38, 42, 23, 13, 6); c.roundRect(45, 48, 9, 40, 4); c.fill(); c.beginPath(); c.roundRect(74, 48, 9, 40, 4); c.moveTo(74, 60); c.lineTo(74, 27); c.quadraticCurveTo(93, 36, 89, 60); c.fill(); } },
   heart: { back: '#ffffff', draw: c => { c.fillStyle = '#f0476b'; c.beginPath(); c.moveTo(64, 88); c.bezierCurveTo(14, 56, 34, 24, 64, 46); c.bezierCurveTo(94, 24, 114, 56, 64, 88); c.fill(); } },
   coin: { back: '#ffc928', draw: c => { c.fillStyle = '#a45a00'; c.font = '800 66px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('$', 64, 61); } },
   missed: { back: '#e8344e', draw: c => { handset(c, '#ffffff'); c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(36, 30); c.lineTo(92, 84); c.stroke(); c.strokeStyle = '#e8344e'; c.lineWidth = 5; c.beginPath(); c.moveTo(43, 27); c.lineTo(98, 80); c.stroke(); } },

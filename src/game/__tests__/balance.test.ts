@@ -1,6 +1,8 @@
-import { EVENTS, MOVE_IDS, MOVES, canBuy, emptyPlan, eventFor, playYear, spendOf, type FocusId, type LevelId, type MoveId, type Plan, type Setup, type Year } from '../model';
+import { TRADES, budgetUsed, canBuy, emptyPlan, eventFor, movesOf, playYear, type FocusId, type LevelId, type MoveId, type Plan, type Setup, type Year } from '../model';
 import { BEST, explainQuarter, quietYear, scoreYear, yearByMove } from '../score';
-import { EVENT_COPY, GROUPS } from '../copy';
+import { COPY } from '../copy';
+
+const { events: EVENTS, moves: MOVES } = TRADES.home, MOVE_IDS = movesOf(TRADES.home), EVENT_COPY = COPY.home.events, BEST_HOME = BEST.home;
 
 /* The promise of the game, checked by playing thousands of years: sensible marketing pays, careless
  * marketing loses, spending the most is not a strategy, and doing nothing slowly shrinks the company. */
@@ -18,7 +20,7 @@ function play(setup: Setup, wishes: Plan[]): { year: Year; plans: Plan[] } {
     for (const id of MOVE_IDS) if (!canBuy(state, id)) delete plan.moves[id];
     if (!event) delete plan.event;
     else if (!event.choices.some(choice => choice.id === plan.event)) plan.event = event.choices.at(-1)!.id;
-    for (const id of [...MOVE_IDS].reverse()) if (spendOf(plan, event) > state.budget) delete plan.moves[id];
+    for (const id of [...MOVE_IDS].reverse()) if (budgetUsed(state, plan, event) > state.budget) delete plan.moves[id];
     plans.push(plan);
   }
   return { year: playYear(setup, plans), plans };
@@ -66,13 +68,13 @@ test('spending the most is not a strategy, and the best mark is really the best'
   const next = random(11);
   every(setup => {
     const years = Array.from({ length: 700 }, () => play(setup, Array.from({ length: 4 }, () => plan(
-      Object.fromEntries(MOVE_IDS.filter(() => next() < 0.45).map(id => [id, Math.floor(next() * MOVES[id].costs.length)])) as Plan['moves'],
+      Object.fromEntries(MOVE_IDS.filter(() => next() < 0.45).map(id => [id, Math.floor(next() * MOVES[id]!.costs.length)])) as Plan['moves'],
       next() < 0.7 ? 'same' : next() < 0.5 ? 'higher' : 'lower'))).year);
     const spent = (year: Year) => year.reports.reduce((sum, report) => sum + report.spend, 0);
     const bySpend = [...years].sort((a, b) => spent(b) - spent(a)), mean = (list: Year[]) => list.reduce((sum, year) => sum + year.profit, 0) / list.length;
     // The top tenth by spending averages below the good plan, and no random year beats the mark for 700 points.
     expect(mean(bySpend.slice(0, 70))).toBeLessThan(play(setup, sensible).year.profit);
-    expect(Math.max(...years.map(year => year.profit))).toBeLessThan(BEST[setup.level][setup.focus]);
+    expect(Math.max(...years.map(year => year.profit))).toBeLessThan(BEST_HOME[setup.level][setup.focus]!);
     for (const year of years.slice(0, 100)) {
       const { total } = scoreYear(setup, year);
       expect(total).toBeGreaterThanOrEqual(0); expect(total).toBeLessThanOrEqual(1000);
@@ -84,14 +86,14 @@ test('a patient search gets close to the best mark but not past it', () => {
   let top = play(setup, sensible);
   for (let i = 0; i < 4000; i++) {
     const wishes = top.plans.map(item => ({ ...item, moves: { ...item.moves } })), quarter = Math.floor(next() * 4), id = MOVE_IDS[Math.floor(next() * MOVE_IDS.length)];
-    if (next() < 0.75) wishes[quarter].moves[id] = Math.floor(next() * MOVES[id].costs.length);
+    if (next() < 0.75) wishes[quarter].moves[id] = Math.floor(next() * MOVES[id]!.costs.length);
     else if (next() < 0.5) wishes[quarter].price = (['lower', 'same', 'higher'] as const)[Math.floor(next() * 3)];
     else { const event = top.year.events[quarter]; if (event) wishes[quarter].event = event.choices[Math.floor(next() * event.choices.length)].id; }
     const tried = play(setup, wishes);
     if (tried.year.profit >= top.year.profit) top = tried;
   }
-  expect(top.year.profit).toBeLessThanOrEqual(BEST.normal.urgent * 1.02);
-  expect(top.year.profit).toBeGreaterThan(BEST.normal.urgent * 0.88);
+  expect(top.year.profit).toBeLessThanOrEqual(BEST_HOME.normal.urgent! * 1.02);
+  expect(top.year.profit).toBeGreaterThan(BEST_HOME.normal.urgent! * 0.88);
 });
 test('events always leave a free answer, follow from the state, and never repeat in a year', () => {
   for (const event of EVENTS) {
@@ -134,4 +136,3 @@ test('explanations are true: the suggested change really earns what it says', ()
   expect(playYear(setup, [...plans.slice(0, 3), changed]).profit - year.profit).toBeCloseTo(told.best!.gain, 5);
   expect(yearByMove(setup, plans)[0]).toMatchObject({ id: 'search' });
 });
-test('every move is on the board once', () => expect(GROUPS.flatMap(group => group.moves).sort()).toEqual([...MOVE_IDS].sort()));

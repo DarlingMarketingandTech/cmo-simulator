@@ -1,22 +1,35 @@
-import type { FocusId, LevelId, MoveId, PriceId, StaffId } from './model';
+import type { FocusId, LevelId, MoveId, PriceId, StaffId, TradeId } from './trade';
+import { RESTAURANT_COPY } from './copy-restaurant';
 
 /** The public name. The web app manifest repeats it. */
 export const GAME_NAME = 'Marketing Campaign Simulator';
 /** Once the leaderboard works, add "and see how your strategy compares" (owner, 2026-12-25). Visitors never read the word "game". */
 export const TAGLINE = 'Make a year of real-world marketing decisions and learn what works';
 
-export const LEVEL_COPY: Record<LevelId, { name: string; text: string }> = {
+type Words = { name: string; text: string };
+export type MoveWords = Words & { sizes: string[]; tip: string; without: string; once?: string };
+/** Everything a player reads about one business that isn't said by the town or its guide. */
+export type Copy = {
+  levels: Record<LevelId, Words>; focus: Partial<Record<FocusId, Words>>; moves: Partial<Record<MoveId, MoveWords>>;
+  staff: Record<StaffId, Words & { without: string }>; events: Record<string, { title: string; text: string; choices: Record<string, Words> }>;
+};
+export const TRADE_COPY: Record<TradeId, Words> = {
+  home: { name: 'Home services company', text: 'Three trucks, 800 past customers and a phone that could ring more.' },
+  restaurant: { name: 'Neighborhood restaurant', text: 'Full on Saturday, quiet on Tuesday, and only pennies of every dollar left over.' },
+};
+
+const LEVEL_COPY: Copy['levels'] = {
   easy: { name: 'Good footing', text: '$11,000 a season, a decent reputation and a steady phone.' },
   normal: { name: 'Getting by', text: '$9,000 a season. One call in three goes unanswered.' },
   hard: { name: 'Uphill', text: '$7,000 a season, a tired website, a so-so rating and a strong rival.' },
 };
-export const FOCUS_COPY: Record<FocusId, { name: string; text: string }> = {
+const FOCUS_COPY: Copy['focus'] = {
   urgent: { name: 'Urgent repairs', text: 'Plenty of calls at about $560 a job. People pick whoever answers.' },
   projects: { name: 'Bigger projects', text: 'Fewer calls at about $1,240 a job. People check your reviews first.' },
   upkeep: { name: 'Yearly upkeep', text: 'Smaller jobs, about $520, from customers who come back.' },
 };
 
-export const MOVE_COPY: Record<MoveId, { name: string; text: string; sizes: string[]; tip: string; without: string; once?: string }> = {
+const MOVE_COPY: Copy['moves'] = {
   phones: { name: 'Answer every call', text: 'An answering service picks up when you can’t, for this season.', sizes: ['No', 'Yes'], tip: 'It makes every ad you buy work harder.', without: 'answering every call' },
   website: { name: 'Fix the website', text: 'Fast on a phone, clear prices, easy to call from.', sizes: ['No', 'Yes'], tip: 'You pay once and it helps every season after.', without: 'fixing the website', once: 'Done. It keeps working.' },
   reviews: { name: 'Ask for reviews', text: 'A short note after each job. Your rating climbs over the next seasons.', sizes: ['No', 'Yes'], tip: 'A better rating wins more jobs and lets you charge more.', without: 'asking for reviews' },
@@ -29,24 +42,19 @@ export const MOVE_COPY: Record<MoveId, { name: string; text: string; sizes: stri
   crew: { name: 'Add a crew', text: 'Two more people for this season, about 60 more jobs.', sizes: ['No', 'Yes'], tip: 'Only pays when you have more work than you can do.', without: 'adding a crew' },
 };
 /** People who stay on the payroll, from the second year. */
-export const STAFF_COPY: Record<StaffId, { name: string; text: string; without: string }> = {
+const STAFF_COPY: Copy['staff'] = {
   office: { name: 'Office manager', text: 'Answers the phone, wins a few more of the calls and keeps up with regulars. You won’t need the answering service.', without: 'an office manager' },
   crews: { name: 'Crews', text: 'Two people and a truck, about 60 more jobs each season. New crews manage about half of that at first.', without: 'another crew' },
   marketer: { name: 'Marketing person', text: 'Gets more calls from the same ads, postcards and posts. Only pays if you give them something to work with.', without: 'a marketing person' },
 };
 export const YEAR_WORD = ['one', 'two', 'three', 'four'] as const;
-export const GROUPS: { title: string; moves: MoveId[] }[] = [
-  { title: 'Win more of the calls you get', moves: ['phones', 'website', 'reviews'] },
-  { title: 'Get more calls', moves: ['reminders', 'search', 'local', 'mail', 'social', 'trucks'] },
-  { title: 'Do more jobs', moves: ['crew'] },
-];
 export const PRICE_COPY: Record<PriceId, { name: string; phrase: string }> = {
   lower: { name: '10% lower', phrase: 'cutting your prices 10%' },
   same: { name: 'As they are', phrase: 'keeping your prices as they were' },
   higher: { name: '8% higher', phrase: 'raising your prices 8%' },
 };
 
-export const EVENT_COPY: Record<string, { title: string; text: string; choices: Record<string, { name: string; text: string }> }> = {
+const EVENT_COPY: Copy['events'] = {
   heatwave: { title: 'A heat wave hits', text: 'Air conditioners are failing all over town and your phone won’t stop.', choices: {
     overtime: { name: 'Pay overtime', text: 'More calls, and the crews to handle them.' },
     regulars: { name: 'Put regulars first', text: 'Fewer new calls. Your customers remember it.' },
@@ -87,6 +95,8 @@ export const EVENT_COPY: Record<string, { title: string; text: string; choices: 
     stock: { name: 'Stock up today', text: 'You buy at the old price.' },
     absorb: { name: 'Pay as you go', text: 'Every job this season costs a bit more to do.' } } },
 };
+
+export const COPY: Record<TradeId, Copy> = { home: { levels: LEVEL_COPY, focus: FOCUS_COPY, moves: MOVE_COPY, staff: STAFF_COPY, events: EVENT_COPY }, restaurant: RESTAURANT_COPY };
 
 export const RANKS = [
   { from: 800, name: 'The one everybody calls', text: 'Marketing paid for itself many times over, and next year starts ahead.' },

@@ -1,5 +1,7 @@
-import { EVENTS, MOVE_IDS, MOVES, STAFF, STAFF_IDS, budgetUsed, canBuy, emptyPlan, eventFor, playYear, recentNews, seasonOf, type FocusId, type LevelId, type Plan, type Setup, type Year } from '../model';
+import { STAFF_IDS, TRADES, budgetUsed, canBuy, emptyPlan, eventFor, movesOf, playYear, recentNews, seasonOf, type FocusId, type LevelId, type Plan, type Setup, type Year } from '../model';
 import { explainQuarter, quietYear, runByStaff, scoreYear } from '../score';
+
+const { events: EVENTS, moves: MOVES, staff: STAFF } = TRADES.home, MOVE_IDS = movesOf(TRADES.home);
 
 /* What longer runs promise: good marketing keeps paying, hiring pays when there is work for people to do and costs
  * money when there isn't, and changing direction has a price and can be worth it. */
@@ -48,7 +50,7 @@ test('letting an idle crew go beats keeping it, and hiring for one busy season c
   const setup: Setup = { level: 'normal', focus: 'projects', seed: 8 };
   const crew = (until: number) => play(setup, Array.from({ length: 12 }, (_, q) => ({ ...emptyPlan(), team: { crews: q >= 4 && q < until ? 1 : 0 } }))).year.profit;
   expect(crew(6)).toBeGreaterThan(crew(12) + 10000);
-  expect(STAFF.crews.hire + STAFF.crews.wage * 1.5).toBeGreaterThan(MOVES.crew.costs[1]);
+  expect(STAFF.crews.hire + STAFF.crews.wage * 1.5).toBeGreaterThan(MOVES.crew!.costs[1]);
 });
 test('every kind of hire can earn its wage, and letting people go costs goodwill', () => {
   // Bigger projects and plenty of marketing: enough calls to answer, enough ads to look after, enough crews to do the work.
@@ -91,7 +93,7 @@ test('news stays away for more than a year, the money adds up, and no random run
   every(base => { for (let n = 0; n < 60; n++) {
     const setup = { ...base, seed: n }, years = 2 + n % 3;
     const { year, plans } = play(setup, Array.from({ length: years * 4 }, () => ({
-      moves: Object.fromEntries(MOVE_IDS.filter(() => next() < 0.5).map(id => [id, Math.floor(next() * MOVES[id].costs.length)])), price: next() < 0.6 ? 'same' : 'higher',
+      moves: Object.fromEntries(MOVE_IDS.filter(() => next() < 0.5).map(id => [id, Math.floor(next() * MOVES[id]!.costs.length)])), price: next() < 0.6 ? 'same' : 'higher',
       team: Object.fromEntries(STAFF_IDS.filter(() => next() < 0.3).map(id => [id, Math.floor(next() * (STAFF[id].most + 1))])), focus: next() < 0.3 ? FOCUSES[Math.floor(next() * 3)] : undefined })));
     year.events.forEach((event, quarter) => { if (event) { seen.add(event.id); expect(recentNews(year.events.slice(0, quarter))).not.toContain(event.id); } });
     for (const report of year.reports) { expect(report.profit).toBeCloseTo(report.revenue - report.jobCosts - report.overhead - report.wages - report.spend, 5); expect(report.slotsUsed).toBeLessThanOrEqual(report.slots + 0.001); }
