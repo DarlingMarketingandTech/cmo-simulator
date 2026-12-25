@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
     // `npm run typecheck` must pass; CI/build will fail on TS errors when this is false.
     ignoreBuildErrors: false,
   },
+  // The first version of the game lived at these addresses.
+  redirects: async () => [
+    { source: "/landing", destination: "/", permanent: false },
+    ...["/sim/:path*", "/scorecard/:path*", "/engine-demo/:path*"].map(source => ({ source, destination: "/play", permanent: false })),
+  ],
   // Note: OpenNext Cloudflare handles output configuration
   // Do not set output: "standalone" as it conflicts with OpenNext
 };
