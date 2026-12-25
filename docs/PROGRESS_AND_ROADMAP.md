@@ -1,4 +1,4 @@
-# CMO Simulator progress and roadmap
+# Marketing Campaign Simulator progress and roadmap (formerly CMO Simulator)
 
 ## Current game (December 2026)
 

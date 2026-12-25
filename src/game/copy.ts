@@ -1,8 +1,8 @@
 import type { FocusId, LevelId, MoveId, PriceId } from './model';
 
-/** The working name. The owner is choosing the final one, so it lives in this one place. */
-export const GAME_NAME = 'CMO Simulator';
-export const TAGLINE = 'The marketing game for business owners';
+/** The public name. The web app manifest repeats it. */
+export const GAME_NAME = 'Marketing Campaign Simulator';
+export const TAGLINE = 'A free game where you run a company’s marketing for a year';
 
 export const LEVEL_COPY: Record<LevelId, { name: string; text: string }> = {
   easy: { name: 'Good footing', text: '$11,000 a quarter, a decent reputation, and tips along the way.' },

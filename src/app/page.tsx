@@ -10,11 +10,10 @@ const after = playQuarter(start(setup), { ...emptyPlan(), moves: { phones: 1, re
 
 export default function Home() {
   return <div className="game home">
-    <header className="bar"><b>{GAME_NAME}</b><span>{TAGLINE}</span></header>
     <main>
       <section className="hero">
-        <div><h1>Light up the street.</h1>
-          <p className="lede">Run a home services company for one year. Decide where the marketing money goes, then watch which windows light up and find out why the others stayed dark.</p>
+        <div><h1>{GAME_NAME}</h1>
+          <p className="lede">{TAGLINE}. Decide where the money goes, then watch which houses on the street become customers, and find out why the others didn’t.</p>
           <p><Link className="go" href="/play">Play a year</Link></p>
           <p className="note">Free, about ten minutes, no account.</p></div>
         <div className="compare">

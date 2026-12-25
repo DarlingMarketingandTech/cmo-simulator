@@ -1,6 +1,6 @@
 {
-  "name": "CMO Simulator",
-  "short_name": "CMO Simulator",
+  "name": "Marketing Campaign Simulator",
+  "short_name": "Marketing Sim",
   "description": "A free game that shows business owners how marketing pays off, and when it doesn't.",
   "display": "standalone",
   "background_color": "#10233f",

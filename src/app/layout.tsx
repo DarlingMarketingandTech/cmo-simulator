@@ -5,7 +5,7 @@ import "./game.css";
 import { PwaRegistrar } from '@/components/PwaRegistrar';
 import { GAME_NAME, TAGLINE } from '@/game/copy';
 
-const title = `${GAME_NAME}: ${TAGLINE.toLowerCase()}`;
+const title = `${GAME_NAME}: ${TAGLINE[0].toLowerCase()}${TAGLINE.slice(1)}`;
 const description = "Run a home services company for one year, decide where the marketing money goes, and see why it paid off or didn't. Free, no account.";
 const url = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002';
 

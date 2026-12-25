@@ -4,7 +4,7 @@ Read [docs/PROGRESS_AND_ROADMAP.md](docs/PROGRESS_AND_ROADMAP.md) before changin
 
 ## The game
 
-The live game is `/` (front page) and `/play` (`src/components/game/`, styles in `src/app/game.css`). Its money model, scoring and wording are in `src/game/`: `model.ts`, `score.ts`, `copy.ts`. Everything is a pure function of the setup, the plans and the seed, so a year can be replayed. Change a number only with `npx jest src/game` passing: those tests hold the promises the game makes (sensible marketing pays, careless marketing loses, spending the most is not a strategy). If a change moves the best possible year, update `BEST` in `score.ts`. The name lives in `GAME_NAME`.
+The live game is `/` (front page) and `/play` (`src/components/game/`, styles in `src/app/game.css`). Its money model, scoring and wording are in `src/game/`: `model.ts`, `score.ts`, `copy.ts`. Everything is a pure function of the setup, the plans and the seed, so a year can be replayed. Change a number only with `npx jest src/game` passing: those tests hold the promises the game makes (sensible marketing pays, careless marketing loses, spending the most is not a strategy). If a change moves the best possible year, update `BEST` in `score.ts`. The public name is Marketing Campaign Simulator (`GAME_NAME`); never show visitors "CMO".
 
 The first version (`/sim`, `src/lib/engine`, `simMachine.ts`, the Supabase saves) is no longer reachable by players; `next.config.ts` redirects its pages to `/play`. Do not build on it.
 

@@ -33,7 +33,7 @@ function confirmationEmailHtml(confirmUrl: string): string {
 <!DOCTYPE html>
 <html>
   <body style="font-family: system-ui, sans-serif; line-height: 1.5; color: #0f172a;">
-    <p>Thanks for creating a CMO Simulator account.</p>
+    <p>Thanks for creating a Marketing Campaign Simulator account.</p>
     <p>Confirm your email to finish setup (link expires after a while):</p>
     <p><a href="${confirmUrl}" style="display:inline-block;padding:10px 16px;background:#0f172a;color:#fff;text-decoration:none;border-radius:6px;">Confirm email</a></p>
     <p style="font-size:12px;color:#64748b;">If the button does not work, paste this URL into your browser:<br/><span style="word-break:break-all;">${confirmUrl}</span></p>
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
       from,
       to: [email],
       ...(replyTo ? { replyTo } : {}),
-      subject: "Confirm your email — CMO Simulator",
+      subject: "Confirm your email — Marketing Campaign Simulator",
       html: confirmationEmailHtml(actionLink),
     },
     { idempotencyKey: `cmo-signup-confirm/${userId}` },
