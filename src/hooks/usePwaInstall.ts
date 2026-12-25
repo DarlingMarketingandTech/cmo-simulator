@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -22,8 +22,11 @@ export function usePwaInstall() {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const [isInstallSupported, setIsInstallSupported] = useState(false);
+  // Set after mount: the server can't know the device, and the first render has to match its HTML.
+  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
+    setIsIOS(/iphone|ipad|ipod/i.test(navigator.userAgent));
     setIsStandalone(isStandaloneMode());
 
     const handleBeforeInstallPrompt = (event: Event) => {
@@ -52,11 +55,6 @@ export function usePwaInstall() {
       window.removeEventListener('appinstalled', handleInstalled);
       media.removeEventListener('change', handleDisplayModeChange);
     };
-  }, []);
-
-  const isIOS = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return /iphone|ipad|ipod/i.test(navigator.userAgent);
   }, []);
 
   const canInstall = !isStandalone && (Boolean(promptEvent) || isIOS);

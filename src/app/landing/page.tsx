@@ -26,7 +26,7 @@ export default function LandingPage() {
       </div>
 
       <section className="mx-auto grid w-full max-w-5xl gap-14 px-6 pb-20 pt-16 md:grid-cols-[1.1fr_0.9fr] md:items-end md:pt-24">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--signal)]">The board meets in twelve weeks</p>
           <h1 className="cmo-display mt-5 text-5xl font-semibold leading-[0.95] md:text-7xl">
             Spend the year.
